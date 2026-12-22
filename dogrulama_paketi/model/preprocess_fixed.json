@@ -1,0 +1,5 @@
+{
+  "median_k": 3,
+  "clahe_clip": 1.0,
+  "clahe_tile": 8
+}

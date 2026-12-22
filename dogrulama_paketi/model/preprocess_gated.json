@@ -1,0 +1,6 @@
+{
+  "median_k": 5,
+  "noise_thr": 0.06,
+  "clahe_clip": 0.0,
+  "clahe_tile": 8
+}

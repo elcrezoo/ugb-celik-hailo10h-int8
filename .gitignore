@@ -25,3 +25,4 @@ results/*.pkl
 results/_*
 results/pc_orchestrate.log
 scripts/runs/
+dogrulama_paketi/ciktilar/
