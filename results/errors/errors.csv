@@ -1,0 +1,7 @@
+image,corruption,n_gt,missed_clean,missed_baseline,missed_gated,false_pos_baseline
+inclusion_125,noise_l,9,4,9,7,0
+patches_128,noise_l,5,0,5,4,1
+scratches_141,noise_l,5,0,5,3,1
+crazing_119,noise_l,4,3,4,4,0
+pitted_surface_171,noise_l,4,0,4,1,0
+rolled-in_scale_102,noise_l,4,3,4,4,0

@@ -1,0 +1,13 @@
+part,set,median_ms,p95_ms,n
+filter_none,clean,0.001,0.002,107
+filter_none,noise_l,0.001,0.002,107
+filter_fixed,clean,0.604,0.658,107
+filter_fixed,noise_l,0.608,0.656,107
+filter_gated,clean,0.207,0.265,107
+filter_gated,noise_l,0.573,0.609,107
+fp32_resize,clean+noise_l,1.904,1.942,214
+fp32_infer,clean+noise_l,142.146,151.2,214
+fp32_post,clean+noise_l,7.019,7.873,214
+int8_resize,clean+noise_l,1.901,1.982,214
+int8_infer,clean+noise_l,71.505,79.776,214
+int8_post,clean+noise_l,7.147,7.739,214

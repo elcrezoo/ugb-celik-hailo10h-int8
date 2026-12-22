@@ -1,0 +1,27 @@
+# environments and tools
+.venv/
+__pycache__/
+*.pyc
+*.whl
+*.log
+_work/
+
+# data: only the split lists and the verification package go into the repo
+data/raw/
+data/NEU-DET.zip
+data/yolo/images/
+data/yolo/labels/
+data/yolo/*.cache
+data/corrupted/
+data/corrupted_val/
+
+# large or regenerable artefacts
+models/
+runs/*/weights/
+hef/*.har
+hef/compile_log*.txt
+yolo11n.pt
+results/*.pkl
+results/_*
+results/pc_orchestrate.log
+scripts/runs/
