@@ -130,7 +130,8 @@ def fig_training():
     axs[1].set_ylabel("mAP@50-95"); axs[1].set_xlabel("Epoch"); panel(axs[1], "b", "Doğrulama mAP")
     axs[2].set_ylabel("Değer"); axs[2].set_xlabel("Epoch"); panel(axs[2], "c", "Kesinlik ve duyarlılık")
     axs[1].legend(loc="lower right")
-    kaydet(fig, FIG / "Sekil_03_egitim_egrileri.png")
+    fig.subplots_adjust(wspace=0.38)
+    kaydet(fig, FIG / "Sekil_05_egitim_egrileri.png")
     save_table("Tablo_03_egitim_sonuclari_dogrulama", pd.DataFrame(rows))
     args = {}
     for l in (ROOT / "runs/yolo11n_s0/args.yaml").read_text().splitlines():
@@ -178,7 +179,7 @@ def tables_map(pc, hl):
     ax.grid(False)
     cb = fig.colorbar(im, ax=ax, fraction=0.04)
     cb.set_label("rPC")
-    kaydet(fig, FIG / "Sekil_11_Hailo10H_rPC_isi_haritasi.png", kategorik_x=[ax], kategorik_y=[ax])
+    kaydet(fig, FIG / "Sekil_12_Hailo10H_rPC_isi_haritasi.png", kategorik_x=[ax], kategorik_y=[ax])
 
 
 def fig_map_bars(pc, hl):
@@ -195,7 +196,7 @@ def fig_map_bars(pc, hl):
     ax.set_ylabel("mAP@50-95 (test)")
     ax.set_ylim(0, 0.45)
     ax.legend(ncol=4, fontsize=7, loc="lower center", bbox_to_anchor=(0.5, 1.0))
-    kaydet(fig, FIG / "Sekil_04_Hailo10H_bozulma_basina_mAP.png", kategorik_x=[ax])
+    kaydet(fig, FIG / "Sekil_06_Hailo10H_bozulma_basina_mAP.png", kategorik_x=[ax])
 
 
 def radar(ax, labels, series, rmax):
@@ -236,7 +237,7 @@ def fig_radars(pc, hl):
     radar(ax2, [c.split("_")[0].replace("rolled-in", "rolled") for c in CLASSES], ser, 0.5)
     ax2.set_title("(b) Sınıf AP, gürültü σ=0,08", loc="left", pad=22)
     ax2.legend(loc="upper center", bbox_to_anchor=(-0.15, -0.08), ncol=3, fontsize=7.5)
-    fig.savefig(FIG / "Sekil_05_radar_bozulma_ve_sinif.png"); plt.close(fig)
+    fig.savefig(FIG / "Sekil_07_radar_bozulma_ve_sinif.png"); plt.close(fig)
 
     # class AP table (Hailo): clean and noise_l
     rows = []
@@ -262,7 +263,7 @@ def fig_radars(pc, hl):
         ax.set_title(f"({h}) " + ("Temiz" if cset == "clean" else "Bozuk kümelerin ortalaması"), loc="left", pad=22)
         if k == 1:
             ax.legend(loc="upper center", bbox_to_anchor=(-0.15, -0.08), ncol=3, fontsize=7.5)
-    fig.savefig(FIG / "Sekil_09_radar_kesinlik_duyarlilik_F1.png"); plt.close(fig)
+    fig.savefig(FIG / "Sekil_10_radar_kesinlik_duyarlilik_F1.png"); plt.close(fig)
 
 
 def fig_platform(pc, hl):
@@ -278,8 +279,8 @@ def fig_platform(pc, hl):
         ax.set_xlabel("Durum")
         ax.set_ylabel("mAP@50-95")
         panel(ax, h, ttl)
-    axs[1].legend(loc="upper right", fontsize=7.5)
-    kaydet(fig, FIG / "Sekil_07_platform_karsilastirmasi_PC_Hailo.png", kategorik_x=axs)
+    axs[0].legend(loc="lower center", bbox_to_anchor=(1.1, 1.08), ncol=2, fontsize=8)
+    kaydet(fig, FIG / "Sekil_08_platform_karsilastirmasi_PC_Hailo.png", kategorik_x=axs)
     for m, p, lab in COND:
         for c in SETS + ["cor"]:
             a, b = agg(pc, m, p)[c], agg(hl, m, p)[c]
@@ -297,9 +298,11 @@ def fig_prf():
         for m, p, lab in conds:
             d = df[(df["class"] == "all") & (df.model == m) & (df.preprocess == p)]
             for cname, sub in (("Temiz", d[d.corruption == "clean"]), ("Bozuk ort.", d[d.corruption != "clean"])):
-                g = sub.groupby("seed")[["precision", "recall", "f1"]].mean()
+                sub = sub.assign(acc=sub.tp / (sub.tp + sub.fp + sub.fn))
+                g = sub.groupby("seed")[["precision", "recall", "f1", "acc"]].mean()
                 rows.append({"Platform": plat, "Durum": lab, "Küme": cname, "Kesinlik": pm(g.precision.mean(), g.precision.std()),
-                             "Duyarlılık": pm(g.recall.mean(), g.recall.std()), "F1": pm(g.f1.mean(), g.f1.std())})
+                             "Duyarlılık": pm(g.recall.mean(), g.recall.std()), "F1": pm(g.f1.mean(), g.f1.std()),
+                             "Tespit doğruluğu TP/(TP+FP+FN)": pm(g.acc.mean(), g.acc.std())})
     save_table("Tablo_08_kesinlik_duyarlilik_F1", pd.DataFrame(rows))
     # per-class F1 on Hailo, clean and noise σ=.08
     rows = []
@@ -324,7 +327,7 @@ def fig_prf():
         panel(ax, h, ttl)
     axs[0].set_ylabel("Değer (IoU ≥ 0,5; güven ≥ 0,25)")
     axs[1].legend(fontsize=7.5)
-    kaydet(fig, FIG / "Sekil_08_Hailo10H_kesinlik_duyarlilik_F1.png", kategorik_x=axs)
+    kaydet(fig, FIG / "Sekil_09_Hailo10H_kesinlik_duyarlilik_F1.png", kategorik_x=axs)
 
 
 def fig_confusion():
@@ -356,7 +359,7 @@ def fig_confusion():
         panel(ax, h, ttl)
     axs[0].set_ylabel("Tahmin", fontsize=8)
     fig.tight_layout()
-    fig.savefig(FIG / "Sekil_10_Hailo10H_karisiklik_matrisleri.png"); plt.close(fig)
+    fig.savefig(FIG / "Sekil_11_Hailo10H_karisiklik_matrisleri.png"); plt.close(fig)
 
 
 def fig_timing(hl):
@@ -386,13 +389,93 @@ def fig_timing(hl):
     ax.set_xlabel("Görüntü başına süre (ms, medyan)")
     ax.set_xlim(0, left.max() * 1.3)
     ax.legend(loc="lower right", fontsize=7.5)
-    kaydet(fig, FIG / "Sekil_12_sure_karsilastirmasi.png", kategorik_y=[ax])
+    kaydet(fig, FIG / "Sekil_13_sure_karsilastirmasi.png", kategorik_y=[ax])
+
+
+def fig_corruptions():
+    from common import imread, preprocess
+    names = ["crazing_119", "pitted_surface_171", "scratches_141"]
+    fig, axs = plt.subplots(len(names), 7, figsize=(7.4, 3.5))
+    for i, n in enumerate(names):
+        for j, c in enumerate(SETS):
+            axs[i, j].imshow(imread(ROOT / f"data/corrupted/{c}/images/{n}.png"), cmap="gray", vmin=0, vmax=255)
+            axs[i, j].set_xticks([]); axs[i, j].set_yticks([])
+            for sp in axs[i, j].spines.values():
+                sp.set_visible(False)
+            if i == 0:
+                axs[i, j].set_title(SET_TR[c], fontsize=7.5)
+        axs[i, 0].set_ylabel(n.rsplit("_", 1)[0].split("_")[0].replace("pitted", "pitted"), fontsize=8)
+    fig.subplots_adjust(wspace=0.04, hspace=0.06, left=0.05, right=0.995, top=0.92, bottom=0.01)
+    fig.savefig(FIG / "Sekil_02_bozulma_ornekleri.png"); plt.close(fig)
+    # preprocessing example
+    fx = json.loads((R / "preprocess_fixed.json").read_text())
+    gt = json.loads((R / "preprocess_gated.json").read_text())
+    from common import noise_sigma
+    fig, axs = plt.subplots(2, 4, figsize=(7.4, 4.0))
+    for i, c in enumerate(("clean", "noise_l")):
+        g = imread(ROOT / f"data/corrupted/{c}/images/scratches_141.png")
+        ims = [g, preprocess(g, **fx), preprocess(g, **gt)]
+        ttl = ["Girdi", "Sabit medyan 3×3 + CLAHE", "Kapılı medyan 5×5"]
+        for j, (im, t) in enumerate(zip(ims, ttl)):
+            axs[i, j].imshow(im, cmap="gray", vmin=0, vmax=255)
+            axs[i, j].set_title(t if i == 0 else "", fontsize=8)
+        axs[i, 0].set_ylabel(f"{SET_TR[c]}\nσ̂ = {tr(noise_sigma(g), 3)}", fontsize=8)
+        axs[i, 3].hist(g.ravel(), bins=64, color=OI[1], alpha=0.6, label="girdi")
+        axs[i, 3].hist(ims[1].ravel(), bins=64, color=OI[0], alpha=0.5, label="medyan + CLAHE")
+        axs[i, 3].set_yticks([])
+        axs[i, 3].set_title("Gri düzey histogramı" if i == 0 else "", fontsize=8)
+        for j in range(3):
+            axs[i, j].set_xticks([]); axs[i, j].set_yticks([])
+    axs[0, 3].legend(fontsize=6.5)
+    fig.tight_layout()
+    fig.savefig(FIG / "Sekil_04_on_isleme_ornegi.png"); plt.close(fig)
+
+
+def fig_flow():
+    from matplotlib.patches import FancyBboxPatch
+    fig, ax = plt.subplots(figsize=(7.4, 3.3))
+    ax.set_xlim(0, 100); ax.set_ylim(-2, 46); ax.axis("off")
+    boxes = [
+        (1, 30, 17, 13, "NEU-DET\n1800 görüntü\n6 sınıf", "#BBBBBB"),
+        (21, 30, 17, 13, "Eğitim / doğr. / test\n1260 / 270 / 270\n(tohum 42)", "#BBBBBB"),
+        (41, 30, 17, 13, "YOLO11n eğitimi\n150 epoch\n3 tohum (RTX 4050)", OI[1]),
+        (61, 30, 17, 13, "ONNX, Detect başı\n6 ham çıkış\n(FP32)", OI[1]),
+        (81, 30, 18, 13, "INT8 kalibrasyon\ntemiz 1024 / karışık\n512 + 512", OI[0]),
+        (61, 10, 17, 13, "PC: ONNX Runtime\nstatik INT8 (QDQ)", OI[2]),
+        (81, 10, 18, 13, "Hailo DFC 5.1 → HEF\nPi 5 + Hailo-10H\n(HailoRT 5.1.1)", OI[2]),
+        (1, 10, 17, 13, "7 test kümesi\ntemiz, gürültü,\nbulanıklık, karanlık", "#BBBBBB"),
+        (21, 10, 17, 13, "Ön işleme\nyok / medyan+CLAHE\n/ kapılı medyan", OI[4]),
+        (41, 10, 17, 13, "Ortak çözme, NMS,\nmAP, P/R/F1, rPC,\nsüre", OI[5]),
+    ]
+    for x, y, w, h, t, c in boxes:
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.4", fc=c, ec="black", lw=0.8, alpha=0.25))
+        ax.text(x + w / 2, y + h / 2, t, ha="center", va="center", fontsize=7.2)
+    ar = dict(arrowstyle="-|>", lw=0.9, color="black")
+    for x0, y0, x1, y1 in ((18.8, 36.5, 20.2, 36.5), (38.8, 36.5, 40.2, 36.5), (58.8, 36.5, 60.2, 36.5), (78.8, 36.5, 80.2, 36.5),
+                           (69.5, 29.2, 69.5, 23.8), (90, 29.2, 90, 23.8), (18.8, 16.5, 20.2, 16.5), (38.8, 16.5, 40.2, 16.5),
+                           (60.2, 16.5, 58.8, 16.5)):
+        ax.annotate("", (x1, y1), (x0, y0), arrowprops=ar)
+    ax.plot([90, 90, 49.5], [9.2, 6.0, 6.0], color="black", lw=0.9)
+    ax.annotate("", (49.5, 9.2), (49.5, 6.0), arrowprops=ar)
+    ax.text(50, 0.5, "Altı durum: 1 INT8 temel, 2 medyan + CLAHE, 3 bozuk kalibrasyon, 4 = 2 + 3, 5 kapılı medyan, 6 = 3 + 5",
+            ha="center", fontsize=7.5, style="italic")
+    fig.savefig(FIG / "Sekil_03_yontem_akisi.png"); plt.close(fig)
 
 
 def copies():
-    shutil.copy(R / "corruption_grid.png", FIG / "Sekil_02_bozulma_ornekleri.png")
-    for i, p in enumerate(sorted((R / "errors").glob("*.png")), 1):
-        shutil.copy(p, FIG / f"Sekil_13_{i}_hata_analizi_{p.stem}.png")
+    from common import imread
+    names = ["scratches_141", "pitted_surface_171", "patches_128"]
+    fig, axs = plt.subplots(len(names), 1, figsize=(7.4, 6.2))
+    for ax, n in zip(axs, names):
+        im = imread(R / "errors" / f"{n}_noise_l.png", 1)[:, :, ::-1]
+        ax.imshow(im); ax.set_xticks([]); ax.set_yticks([])
+        ax.set_ylabel(n.rsplit("_", 1)[0].replace("_", " "), fontsize=8)
+    for k, t in enumerate(["Gerçek etiket", "Temiz görüntü, tahmin", "Gürültü σ=0,08, tahmin", "Gürültü + kapılı medyan"]):
+        axs[0].text((k + 0.5) / 4, 1.04, t, transform=axs[0].transAxes, ha="center", fontsize=8)
+    fig.subplots_adjust(hspace=0.05, left=0.05, right=0.995, top=0.95, bottom=0.01)
+    fig.savefig(FIG / "Sekil_14_hata_analizi_ornekleri.png"); plt.close(fig)
+    for p in sorted((R / "errors").glob("*.png")):
+        shutil.copy(p, FIG / f"Ek_hata_analizi_{p.stem}.png")
 
 
 def versions():
@@ -420,6 +503,8 @@ def main():
     fig_prf()
     fig_confusion()
     fig_timing(hl)
+    fig_corruptions()
+    fig_flow()
     copies()
     versions()
     with pd.ExcelWriter(TAB / "Tum_Tablolar.xlsx") as xw:
