@@ -1,0 +1,19 @@
+﻿Bileşen,Sürüm / ayrıntı
+Python (PC),3.12.10
+PyTorch,2.11.0+cu128
+Ultralytics,8.4.249
+ONNX,1.24.0
+ONNX Runtime (PC),1.26.0
+OpenCV (PC),5.1.0
+NumPy (PC),2.5.5
+pandas,3.1.2
+Matplotlib,3.11.2
+Hailo Dataflow Compiler,"5.1.0 (WSL2 Ubuntu 22.04, Python 3.10, CPU)"
+HailoRT ve hailo_platform,5.1.1 (Pi)
+Python (Pi),3.13.5
+ONNX Runtime (Pi),1.32.0
+OpenCV (Pi),4.10.0
+NumPy (Pi),2.2.4
+İşletim sistemi (Pi),"Raspberry Pi OS, Debian 13 (trixie), çekirdek 6.18"
+Donanım (PC),"Intel Core i7-13650HX, NVIDIA RTX 4050 Laptop"
+Donanım (kenar),Raspberry Pi 5 (8 GB) + AI HAT+ 2 (Hailo-10H)

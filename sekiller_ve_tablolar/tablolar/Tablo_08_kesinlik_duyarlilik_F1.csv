@@ -1,0 +1,13 @@
+﻿Platform,Durum,Küme,Kesinlik,Duyarlılık,F1
+Hailo-10H,1 INT8 temel,Temiz,"0,640 ± 0,049","0,758 ± 0,027","0,693 ± 0,017"
+Hailo-10H,1 INT8 temel,Bozuk ort.,"0,406 ± 0,060","0,306 ± 0,002","0,337 ± 0,014"
+Hailo-10H,2 Medyan + CLAHE,Temiz,"0,567 ± 0,005","0,544 ± 0,052","0,555 ± 0,029"
+Hailo-10H,2 Medyan + CLAHE,Bozuk ort.,"0,377 ± 0,037","0,263 ± 0,013","0,305 ± 0,001"
+Hailo-10H,3 Bozuk kalibrasyon,Temiz,"0,619 ± 0,044","0,729 ± 0,053","0,669 ± 0,048"
+Hailo-10H,3 Bozuk kalibrasyon,Bozuk ort.,"0,376 ± 0,052","0,296 ± 0,027","0,320 ± 0,042"
+Hailo-10H,4 Kalibrasyon + medyan/CLAHE,Temiz,"0,563 ± 0,068","0,510 ± 0,099","0,535 ± 0,085"
+Hailo-10H,4 Kalibrasyon + medyan/CLAHE,Bozuk ort.,"0,367 ± 0,042","0,249 ± 0,042","0,294 ± 0,045"
+Hailo-10H,5 Kapılı medyan,Temiz,"0,640 ± 0,049","0,758 ± 0,027","0,693 ± 0,017"
+Hailo-10H,5 Kapılı medyan,Bozuk ort.,"0,535 ± 0,056","0,373 ± 0,001","0,426 ± 0,014"
+Hailo-10H,6 Kalibrasyon + kapılı medyan,Temiz,"0,619 ± 0,044","0,729 ± 0,053","0,669 ± 0,048"
+Hailo-10H,6 Kalibrasyon + kapılı medyan,Bozuk ort.,"0,497 ± 0,076","0,348 ± 0,042","0,394 ± 0,061"

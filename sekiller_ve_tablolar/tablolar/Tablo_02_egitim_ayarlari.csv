@@ -1,0 +1,13 @@
+﻿Ayar,Değer
+Model,YOLO11n (COCO ön eğitimli yolo11n.pt)
+Giriş boyutu,640 × 640
+Epoch,150
+Erken durdurma sabrı,50
+Yığın (batch),16
+Optimizasyon,"AdamW (otomatik seçim), öğrenme oranı 0,001, momentum 0,9"
+Ağırlık azaltma,"0,0005"
+Isınma,"3,0 epoch"
+Veri artırma,"mozaik (son 10 epoch kapalı), yatay çevirme 0,5, ölçek 0,5, öteleme 0,1, HSV"
+Karışık duyarlık (AMP),açık
+Tohumlar,"0, 1, 2 (deterministik mod)"
+Donanım,"NVIDIA RTX 4050 Laptop GPU, Ultralytics 8.4.249, PyTorch 2.11"

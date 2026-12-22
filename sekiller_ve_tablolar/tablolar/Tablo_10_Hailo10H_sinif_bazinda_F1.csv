@@ -1,0 +1,13 @@
+﻿Küme,Durum,Çatlak ağı (crazing),Kalıntı (inclusion),Leke (patches),Oyuk yüzey (pitted),Hadde tufalı (rolled-in),Çizik (scratches)
+Temiz,1 INT8 temel,"0,421","0,745","0,796","0,816","0,622","0,763"
+Temiz,2 Medyan + CLAHE,"0,228","0,656","0,713","0,726","0,113","0,767"
+Temiz,3 Bozuk kalibrasyon,"0,377","0,721","0,787","0,790","0,586","0,733"
+Temiz,4 Kalibrasyon + medyan/CLAHE,"0,229","0,655","0,660","0,671","0,099","0,727"
+Temiz,5 Kapılı medyan,"0,421","0,745","0,796","0,816","0,622","0,763"
+Temiz,6 Kalibrasyon + kapılı medyan,"0,377","0,721","0,787","0,790","0,586","0,733"
+"Gürültü σ=0,08",1 INT8 temel,"0,172","0,025","0,498","0,210","0,000","0,037"
+"Gürültü σ=0,08",2 Medyan + CLAHE,"0,197","0,055","0,672","0,212","0,073","0,392"
+"Gürültü σ=0,08",3 Bozuk kalibrasyon,"0,173","0,031","0,439","0,187","0,020","0,049"
+"Gürültü σ=0,08",4 Kalibrasyon + medyan/CLAHE,"0,202","0,061","0,586","0,302","0,089","0,347"
+"Gürültü σ=0,08",5 Kapılı medyan,"0,050","0,466","0,675","0,361","0,117","0,735"
+"Gürültü σ=0,08",6 Kalibrasyon + kapılı medyan,"0,018","0,436","0,543","0,343","0,072","0,713"
