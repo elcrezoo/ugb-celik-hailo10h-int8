@@ -1,10 +1,10 @@
 # Kenar Yapay Zekâ Çipinde Çelik Yüzey Hata Tespitinin Gürültüye Dayanıklılığı: Klasik Filtre mi, Kalibrasyon mu?
 
-**Enes BOZKURT** — Karabük Üniversitesi, Fen Bilimleri Enstitüsü, Mekatronik Mühendisliği ABD
+**Enes BOZKURT** , Karabük Üniversitesi, Fen Bilimleri Enstitüsü, Mekatronik Mühendisliği ABD
 Uygulamalı Bilgisayarlı Görme dersi dönem projesi (Dr. Öğr. Üyesi İdris KAHRAMAN)
 
-> **TASLAK (19.12.2026).** INT8 sonuçları şu an ONNX Runtime ile üretilmiştir. Hailo-10H derlemesi
-> tamamlandığında ⟦HAILO⟧ ile işaretli yerler güncellenecektir.
+> **TASLAK (Aralık 2026).** Bilgisayar (ONNX Runtime INT8) ve Raspberry Pi 5 + Hailo-10H sonuçları
+> üç tohumla tamamlanmıştır. Ayrıntılı sürüm: `rapor/UGB_Proje_Raporu.pdf`.
 
 ## Özet
 
@@ -20,7 +20,10 @@ medyan + CLAHE gürültüde doğruluğu artırırken temiz görüntüde 0,399'da
 bozuk kümelerin ortalamasında da kayba yol açmıştır. Buna karşılık, gürültü düzeyini basit bir
 formülle tahmin edip medyan filtreyi yalnızca gürültülü görüntüde devreye sokan kapılı ön işleme,
 temiz doğruluğu korurken bozuk kümelerin ortalamasını 0,163'ten 0,199'a (%22) çıkarmıştır.
-⟦HAILO: Hailo-10H üzerindeki karşılık gelen değerler ve görüntü başına ek süre.⟧
+Raspberry Pi 5 üzerindeki Hailo-10H NPU'sunda önlemsiz modelin temiz mAP@50-95 değeri 0,408'dir;
+kapılı medyan bozuk ortalamayı 0,151'den 0,186'ya (%23) çıkarmış, σ = 0,08 gürültüde F1 değerini
+0,200'den 0,455'e yükseltmiştir. Uçtan uca süre görüntü başına 41,6 ms'dir (24 FPS); kapılı medyan
+1 ms'nin altında ek yük getirir.
 
 **Anahtar kelimeler:** INT8 nicemleme, kenar yapay zekâ, Hailo-10H, çelik yüzey hatası, gürültü
 dayanıklılığı, medyan filtre, CLAHE
@@ -38,8 +41,7 @@ olduğunu belirtmiştir.
 Bu çalışma, aynı soruyu endüstriyel bir veri kümesinde ele almakta ve kalibrasyonu derste
 işlenen klasik filtrelerle doğrudan karşılaştırmaktadır. Bildiğimiz kadarıyla, gerçek bir kenar
 NPU'su üzerinde klasik ön işlemeyi ve kalibrasyonu aynı deney düzeninde karşılaştıran ilk
-çalışmalardan biridir. ⟦HAILO: Hailo ölçümleri yapılamazsa bu cümle "INT8 nicemlenmiş bir tespit
-modelinde…" şeklinde daraltılmalıdır.⟧
+çalışmalardan biridir.
 
 ## 2. Yöntem
 
@@ -59,7 +61,10 @@ işlediği grafik); kutu çözümleme, NMS ve mAP hesabı tüm durumlarda aynı 
 İki kalibrasyon kümesi kullanılmıştır: 1024 temiz eğitim görüntüsü ve 512 temiz + 512 bozuk
 eğitim görüntüsü. Bu taslaktaki INT8 sonuçları ONNX Runtime statik nicemlemesiyle (QDQ, kanal
 başına INT8 ağırlık, UINT8 aktivasyon, MinMax kalibrasyon) elde edilmiştir.
-⟦HAILO: Hailo DFC 5.1, optimizasyon seviyesi 1; HailoRT 5.1.1, Raspberry Pi AI HAT+ 2.⟧
+Kenar cihaz için aynı kesik ONNX modeli ve aynı kalibrasyon kümeleri Hailo Dataflow Compiler 5.1.0
+ile (optimizasyon düzeyi 1, sıkıştırma 0) her tohum ve kalibrasyon türü için ayrı HEF dosyasına
+derlenmiş (6 dosya), Raspberry Pi 5 üzerindeki AI HAT+ 2 kartında (Hailo-10H) HailoRT 5.1.1 ile
+çalıştırılmıştır.
 
 **Ön işleme.** (i) *Sabit*: medyan 3×3 ardından CLAHE (clip 1,0, karo 8×8); 21 ayar arasından
 doğrulamada seçilmiştir. (ii) *Kapılı*: görüntünün gürültü standart sapması Immerkær (1996)
@@ -85,35 +90,51 @@ dokunulmaz. Eşik ve çekirdek doğrulamada seçilmiştir; doğrulamada temiz g�
 | 5 + kapılı medyan | 0,399 | 0,193 | 0,105 | 0,214 | 0,094 | 0,333 | 0,252 | **0,199 ± 0,004** |
 | 6 kalibrasyon + kapılı medyan | 0,400 | 0,194 | 0,102 | 0,221 | 0,091 | 0,328 | 0,239 | 0,196 ± 0,004 |
 
+**Tablo 2.** Hailo-10H üzerinde test mAP@50-95 (3 tohum, ortalama).
+
+| Durum | Temiz | Gürültü .08 | Gürültü .18 | Bulanık 1 | Bulanık 3 | Karanlık 1,8 | Karanlık 2,5 | Bozuk ort. |
+|---|---|---|---|---|---|---|---|---|
+| 1 INT8 temel | 0,408 | 0,085 | 0,005 | 0,191 | 0,074 | 0,326 | 0,223 | 0,151 ± 0,007 |
+| 2 + medyan/CLAHE | 0,272 | 0,137 | 0,016 | 0,157 | 0,071 | 0,196 | 0,154 | 0,122 ± 0,008 |
+| 3 bozuk kalibrasyon | 0,393 | 0,077 | 0,003 | 0,186 | 0,069 | 0,326 | 0,227 | 0,148 ± 0,010 |
+| 4 kalibrasyon + medyan/CLAHE | 0,268 | 0,128 | 0,016 | 0,153 | 0,066 | 0,203 | 0,156 | 0,120 ± 0,012 |
+| 5 + kapılı medyan | 0,408 | 0,195 | 0,107 | 0,191 | 0,074 | 0,326 | 0,221 | **0,186 ± 0,006** |
+| 6 kalibrasyon + kapılı medyan | 0,393 | 0,187 | 0,098 | 0,186 | 0,069 | 0,326 | 0,226 | 0,182 ± 0,014 |
+
 Ayrıntılı standart sapmalar ve rPC değerleri `results/table_map.csv` ve `results/table_rpc.csv`
 dosyalarındadır. Şekil 1: `results/fig_map.png`.
 
-**B1 — Gürültü en zararlı bozulmadır.** INT8 temel modelde rPC gürültüde 0,20 ve 0,01'e iner;
+**B1. Gürültü en zararlı bozulmadır.** INT8 temel modelde rPC gürültüde 0,20 ve 0,01'e iner;
 bulanıklıkta 0,54/0,24, karanlıkta 0,83/0,63'tür.
 
-**B2 — Bu ölçümde INT8, FP32'den belirgin biçimde daha kırılgan değildir.** Temizde kayıp 0,017
+**B2. Bu ölçümde INT8, FP32'den belirgin biçimde daha kırılgan değildir.** Temizde kayıp 0,017
 puandır; gürültüde rPC FP32 ile aynıdır (0,21 / 0,20). Hipotezin bu kısmı ONNX Runtime
-nicemlemesinde desteklenmemiştir. ⟦HAILO: Hailo-10H'nin farklı nicemleme şemasıyla tekrar.⟧
+nicemlemesinde desteklenmemiştir. Hailo-10H'de temiz kalibrasyonlu modelin bilgisayardaki benzetimden
+farkı temizde +0,008, bozuk ortalamada −0,012 puandır; INT8'in gürültüye kırılganlığı iki platformda
+benzerdir.
 
-**B3 — Bozuk görüntülerle kalibrasyon fayda sağlamaz.** Durum 3, durum 1 ile tüm bozulmalarda
-standart sapma içinde kalır (bozuk ort. 0,160 / 0,163); Karimov ve ark. (2025) ile tutarlıdır.
+**B3. Bozuk görüntülerle kalibrasyon fayda sağlamaz.** Durum 3, durum 1 ile tüm bozulmalarda
+standart sapma içinde kalır (bozuk ort. 0,160 / 0,163); Karimov ve ark. (2025) ile tutarlıdır. Hailo-10H'de de kazanç yoktur
+(0,148 / 0,151); üstelik tohum 0 modelinde karışık kalibrasyon temiz mAP'i 0,402'den 0,357'ye
+düşürmüş, diğer iki tohumda fark 0,005'in altında kalmıştır. Bozuk kalibrasyon sonucu hedef
+donanımda tohuma bağlı ve daha az öngörülebilir hale getirmektedir.
 
-**B4 — Sabit medyan + CLAHE net zararlıdır.** Gürültüde kazanç sağlar (0,080 → 0,134) ancak
-temizde 0,399 → 0,278'e, karanlıkta 0,333 → 0,225'e düşürür. Doğrulamada denenen 21 ayardan
+**B4. Sabit medyan + CLAHE net zararlıdır.** Gürültüde kazanç sağlar (0,080'den 0,134'e) ancak
+temizde 0,399'dan 0,278'e'e, karanlıkta 0,333'ten 0,225'e'e düşürür. Doğrulamada denenen 21 ayardan
 hiçbiri genel ortalamada ön işlemesiz modeli geçememiş, CLAHE her ayarda zarar vermiştir. Bunun
 nedeni, modelin filtrelenmemiş görüntülerle eğitilmiş olması ve filtrenin her görüntüde bir
 dağılım kayması yaratmasıdır.
 
-**B5 — Kapılı medyan, temiz doğruluğu düşürmeden koruma sağlar.** Temiz ve bulanık görüntülerde mAP
-değişmez, karanlıkta fark en çok 0,001'dir; gürültüde mAP 0,080 → 0,193 (σ = 0,08) ve 0,003 → 0,105 (σ = 0,18)
-olur. Bozuk ortalaması 0,163 → 0,199 (%22) artar. Kalibrasyonla birlikte kullanım ek fayda
+**B5. Kapılı medyan, temiz doğruluğu düşürmeden koruma sağlar.** Temiz ve bulanık görüntülerde mAP
+değişmez, karanlıkta fark en çok 0,001'dir; gürültüde mAP 0,080'den 0,193'e (σ = 0,08) ve 0,003'ten 0,105'e (σ = 0,18)
+olur. Bozuk ortalaması 0,163'ten 0,199'a (%22) artar; Hailo-10H'de 0,151'den 0,186'ya (%23). Kalibrasyonla birlikte kullanım ek fayda
 getirmez (durum 6).
 
-**B6 — Sınıf bazında.** Gürültüde (σ = 0,08) en büyük göreli kayıp *scratches* (0,539 → 0,058),
-*inclusion* (0,418 → 0,016) ve *rolled-in scale* (0,254 → 0,011) sınıflarındadır; *crazing* temiz
+**B6. Sınıf bazında.** Gürültüde (σ = 0,08) en büyük göreli kayıp *scratches* (0,539'dan 0,058'e),
+*inclusion* (0,418'den 0,016'ya) ve *rolled-in scale* (0,254'ten 0,011'e) sınıflarındadır; *crazing* temiz
 görüntüde de düşüktür (0,137). Önerideki "en çok crazing ve pitted surface etkilenir" beklentisi
-yalnızca kısmen doğrulanmıştır. Kapılı medyan en büyük geri kazanımı *scratches* (0,058 → 0,441)
-ve *inclusion* (0,016 → 0,127) sınıflarında sağlar (`results/table_class.csv`).
+yalnızca kısmen doğrulanmıştır. Kapılı medyan en büyük geri kazanımı *scratches* (0,058'den 0,441'e)
+ve *inclusion* (0,016'dan 0,127'ye) sınıflarında sağlar (`results/table_class.csv`).
 
 **Süre (Raspberry Pi 5 CPU, ONNX Runtime, 4 iş parçacığı).** Değerler medyandır; ölçüm boyunca
 işlemci 2,4 GHz'de kalmış, kısılma veya düşük voltaj kaydedilmemiştir (`results/pi_timing.csv`).
@@ -128,7 +149,11 @@ işlemci 2,4 GHz'de kalmış, kısılma veya düşük voltaj kaydedilmemiştir (
 | Son işleme | 7,0 / 7,1 |
 
 Uçtan uca süre INT8 modelde yaklaşık 81 ms (12 FPS), FP32 modelde 151 ms'dir (7 FPS). Kapılı
-medyanın ek yükü INT8 sürenin %1'inden azdır. ⟦HAILO: NPU çıkarım süresi.⟧
+medyanın ek yükü INT8 sürenin %1'inden azdır. Hailo-10H ile girdi hazırlama 2,1 ms, NPU çıkarımı
+27,9 ms, son işleme 11,6 ms olmak üzere toplam 41,6 ms'dir (24,0 FPS); kapılı medyanla 41,4 ms.
+Hailo-10H, Pi işlemcisindeki INT8 çalıştırmadan yaklaşık 1,9 kat hızlıdır. `hailortcli` ile ölçülen
+ham NPU hızı yaklaşık 225 FPS'dir; uygulamadaki darboğaz Python son işlemesi ve tekli çağrıdır.
+Ölçüm boyunca Pi sıcaklığı 47–60 °C aralığında kalmış, kısılma görülmemiştir.
 
 ## 4. Hata analizi
 
@@ -136,17 +161,16 @@ medyanın ek yükü INT8 sürenin %1'inden azdır. ⟦HAILO: NPU çıkarım sür
 görüntüsü (her sınıftan bir) gerçek etiket / temiz tahmin / gürültülü tahmin / kapılı medyan
 sırasıyla gösterilmiştir. Gözlemler:
 - *scratches_141* (1 çizik + 4 inklüzyon): gürültüde 5 hatanın 5'i kaçırılır ve çizik yanlış
-  yere kutulanır; kapılı medyan ile çizik ve bir inklüzyon yeniden bulunur (kaçırılan 5 → 3).
+  yere kutulanır; kapılı medyan ile çizik ve bir inklüzyon yeniden bulunur (kaçırılan 5'ten 3'e).
 - *pitted_surface_171*: 4 hatanın 4'ü kaçırılırken, kapılı medyan ile 1'e iner.
 - *inclusion_125*, *crazing_119*, *rolled-in_scale_102*: model temiz görüntüde de hataların çoğunu
   kaçırmaktadır; bu sınıflar küçük ve düşük kontrastlı nesnelerden oluştuğu için gürültüden önce
   zaten sınırdadır.
-⟦Görsel yorumları son hâlde 5 görüntü için genişletilecek.⟧
 
 ## 5. Sınırlılıklar
 
-- INT8 sonuçları şu an ONNX Runtime nicemlemesine dayanır; Hailo DFC'nin nicemleme ayrıntıları
-  farklıdır. ⟦HAILO⟧
+- Hailo derlemesi optimizasyon düzeyi 1 ile yapılmıştır; ince ayarlı nicemleme (daha yüksek düzey)
+  GPU ve uzun derleme süresi gerektirdiği için denenmemiştir.
 - Bozulmalar yapay olarak eklenmiştir; gerçek kamera gürültüsü Gauss dağılımına tam uymaz.
 - Kapılı ön işleme önerinin kapsamına doğrulama bulgusu üzerine eklenmiştir; eşiği doğrulamada
   seçilmiş, testte sabit tutulmuştur.
@@ -158,8 +182,9 @@ sırasıyla gösterilmiştir. Gözlemler:
 Çelik yüzey hata tespitinde INT8 YOLO11n için gürültü en büyük tehdittir. Bozuk görüntülerle
 kalibrasyon bu kaybı azaltmamaktadır. Her görüntüye uygulanan medyan + CLAHE temiz görüntüye
 zarar verdiği için net olarak kötüleştirir; aynı klasik filtre yalnızca gürültü tahmin edildiğinde
-devreye sokulduğunda temiz doğruluğu bozmadan bozuk ortalamayı %22 artırır. Yani soru
-"filtre mi, kalibrasyon mu?" değil, "filtre ne zaman?" sorusuna dönüşmektedir.
+devreye sokulduğunda temiz doğruluğu bozmadan bozuk ortalamayı %22 artırır. Aynı sonuç gerçek
+Hailo-10H NPU'sunda da elde edilmiştir (%23, 24 FPS). Böylece "filtre mi, kalibrasyon mu?" sorusu
+"filtre ne zaman?" sorusuna dönüşmektedir.
 
 ## Kaynakça
 

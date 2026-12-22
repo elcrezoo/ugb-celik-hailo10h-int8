@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).absolute().parents[1]
-sys.path.insert(0, str(Path.home() / ".claude" / "skills" / "akademik-yazim" / "scripts"))
+sys.path.insert(0, str(Path(__file__).absolute().parent / "akademik"))
 from mpl_akademik import DESEN, OI, SERI_STIL, kaydet, panel, stil_uygula  # noqa: E402
 
 from common import CLASSES, CORRUPTIONS  # noqa: E402

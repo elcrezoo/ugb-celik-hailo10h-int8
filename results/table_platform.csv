@@ -1,0 +1,49 @@
+condition,set,pc_int8,pc_std,hailo,hailo_std,hailo_minus_pc,n_seeds
+1 INT8 baseline,clean,0.3992,0.0041,0.4075,0.0055,0.0083,3
+1 INT8 baseline,noise_l,0.0796,0.0023,0.0855,0.0044,0.0059,3
+1 INT8 baseline,noise_h,0.0032,0.0037,0.0052,0.0033,0.0021,3
+1 INT8 baseline,blur_l,0.2139,0.0265,0.1914,0.0086,-0.0225,3
+1 INT8 baseline,blur_h,0.0942,0.0123,0.074,0.0173,-0.0202,3
+1 INT8 baseline,dark_l,0.3326,0.0037,0.3265,0.0117,-0.0061,3
+1 INT8 baseline,dark_h,0.2532,0.0043,0.2227,0.0214,-0.0305,3
+1 INT8 baseline,corrupted_mean,0.1628,0.0038,0.1509,0.007,-0.0119,3
+2 +median/CLAHE,clean,0.2783,0.0115,0.2718,0.0086,-0.0065,3
+2 +median/CLAHE,noise_l,0.1336,0.0079,0.1366,0.0167,0.0029,3
+2 +median/CLAHE,noise_h,0.0176,0.0061,0.0161,0.0054,-0.0015,3
+2 +median/CLAHE,blur_l,0.177,0.004,0.157,0.0111,-0.02,3
+2 +median/CLAHE,blur_h,0.0827,0.0119,0.0709,0.0171,-0.0118,3
+2 +median/CLAHE,dark_l,0.2248,0.0105,0.1962,0.0097,-0.0285,3
+2 +median/CLAHE,dark_h,0.1875,0.0115,0.1543,0.021,-0.0332,3
+2 +median/CLAHE,corrupted_mean,0.1372,0.0043,0.1218,0.008,-0.0154,3
+3 corrupted calib,clean,0.3999,0.0088,0.3934,0.0311,-0.0066,3
+3 corrupted calib,noise_l,0.0776,0.0011,0.0773,0.0162,-0.0004,3
+3 corrupted calib,noise_h,0.0038,0.0027,0.0035,0.0036,-0.0003,3
+3 corrupted calib,blur_l,0.2209,0.037,0.1864,0.015,-0.0345,3
+3 corrupted calib,blur_h,0.091,0.0033,0.0689,0.0258,-0.022,3
+3 corrupted calib,dark_l,0.3278,0.0113,0.3257,0.015,-0.0021,3
+3 corrupted calib,dark_h,0.2404,0.0144,0.2274,0.0083,-0.0129,3
+3 corrupted calib,corrupted_mean,0.1602,0.0029,0.1482,0.0102,-0.012,3
+4 calib+median/CLAHE,clean,0.2856,0.0119,0.2683,0.0285,-0.0173,3
+4 calib+median/CLAHE,noise_l,0.1301,0.0102,0.1285,0.0098,-0.0017,3
+4 calib+median/CLAHE,noise_h,0.0158,0.006,0.0158,0.005,-0.0,3
+4 calib+median/CLAHE,blur_l,0.1847,0.0119,0.1526,0.027,-0.0321,3
+4 calib+median/CLAHE,blur_h,0.0863,0.0051,0.0663,0.0249,-0.0201,3
+4 calib+median/CLAHE,dark_l,0.2196,0.0138,0.2026,0.0082,-0.0171,3
+4 calib+median/CLAHE,dark_h,0.179,0.0226,0.1556,0.0086,-0.0234,3
+4 calib+median/CLAHE,corrupted_mean,0.1359,0.0043,0.1202,0.0121,-0.0157,3
+5 +gated median,clean,0.3992,0.0041,0.4075,0.0055,0.0083,3
+5 +gated median,noise_l,0.1934,0.0099,0.1953,0.0055,0.0019,3
+5 +gated median,noise_h,0.1052,0.0044,0.1071,0.0101,0.002,3
+5 +gated median,blur_l,0.2139,0.0265,0.1914,0.0086,-0.0225,3
+5 +gated median,blur_h,0.0942,0.0123,0.074,0.0173,-0.0202,3
+5 +gated median,dark_l,0.3326,0.0037,0.3265,0.0117,-0.0061,3
+5 +gated median,dark_h,0.252,0.0045,0.2215,0.0224,-0.0306,3
+5 +gated median,corrupted_mean,0.1986,0.0043,0.186,0.0065,-0.0126,3
+6 calib+gated median,clean,0.3999,0.0088,0.3934,0.0311,-0.0066,3
+6 calib+gated median,noise_l,0.1945,0.0093,0.1867,0.0253,-0.0078,3
+6 calib+gated median,noise_h,0.1019,0.0052,0.0983,0.0153,-0.0036,3
+6 calib+gated median,blur_l,0.2209,0.037,0.1864,0.015,-0.0345,3
+6 calib+gated median,blur_h,0.091,0.0033,0.0689,0.0258,-0.022,3
+6 calib+gated median,dark_l,0.3278,0.0113,0.3257,0.015,-0.0021,3
+6 calib+gated median,dark_h,0.2386,0.016,0.2261,0.0078,-0.0125,3
+6 calib+gated median,corrupted_mean,0.1958,0.0036,0.182,0.0136,-0.0138,3

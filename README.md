@@ -2,9 +2,22 @@
 
 Uygulamalı Bilgisayarlı Görme dönem projesi — Enes BOZKURT, Karabük Üniversitesi.
 
-> **Durum (19 Aralık 2026):** Bilgisayar tarafı tamam. INT8 sonuçları şimdilik ONNX Runtime ile
-> üretildi. Pi 5 CPU süreleri 21 Aralık'ta ölçüldü (`pi_timing.py`). Hailo-10H derlemesi Developer Zone
-> erişimi bekliyor; `compile_hef.py` ve `eval_hailo.py` yazıldı ama henüz gerçek HEF ile denenmedi.
+> **Durum (Aralık 2026):** Tüm deneyler tamamlandı. Bilgisayar (FP32 ve ONNX Runtime INT8) ve
+> Raspberry Pi 5 + Hailo-10H (6 HEF, 3 tohum) sonuçları `results/` altında; raporlar `rapor/` altında.
+
+## Teslim dosyaları
+
+| Dosya / klasör | İçerik |
+|---|---|
+| `rapor/UGB_Proje_Raporu.docx` / `.pdf` | Ana akademik rapor (30 sayfa) |
+| `rapor/UGB_Sunum_Anlatim_Raporu.docx` / `.pdf` | Yüz yüze sunum için aşama aşama anlatım, şekil okuma rehberi, olası sorular |
+| `sekiller_ve_tablolar/` | Rapordaki tüm şekiller (`Sekil_NN_*.png`) ve tablolar (`Tablo_NN_*.csv`, `Tum_Tablolar.xlsx`) |
+| `dogrulama_paketi/` | Eğitim/test ayrımını ve test sonuçlarını yeniden üreten paket (veri, model, kod, beklenen sonuçlar); bkz. `NASIL_CALISTIRILIR.md` |
+| `bildiri_taslak.md` | Kısa bildiri taslağı |
+| `hef/` | Hailo-10H derlemeleri (`yolo11n_s{0,1,2}_{clean,mixed}.hef`) |
+
+Raporların yeniden üretimi: `scripts/make_figures.py`, `scripts/rapor_olustur.py`, `scripts/sunum_raporu.py`
+(sayılar `results/*.csv` dosyalarından okunur), doğrulama paketi: `scripts/build_package.py`.
 
 ## Klasör yapısı
 
@@ -17,7 +30,7 @@ data/corrupted_val/  aynı bozulmalar doğrulama kümesinde (yalnız parametre s
 runs/             YOLO11n eğitimleri (yolo11n_s0..s2)
 models/s*/        best.onnx, heads.onnx (Hailo'nun derleyeceği kesik grafik), int8_*.onnx
 results/          CSV'ler, tablolar, şekiller, hata analizi
-hef/              Hailo-10H derlemeleri (DFC erişimi gelince)
+hef/              Hailo-10H derlemeleri (6 HEF)
 ```
 
 Not: Proje yolu `RASPİ UGB` içindeki "İ" harfi OpenCV ve Ultralytics'te sorun çıkardığı için
@@ -54,7 +67,7 @@ cd "C:\Users\Enes BOZKURT\ugb"
 .\.venv\Scripts\python scripts\error_analysis.py    # hata görselleri
 ```
 
-Hailo adımları (DFC gelince): WSL2'de `python scripts/compile_hef.py` → `hef/*.hef`; Pi'de
+Hailo adımları: WSL2'de (DFC 5.1.0, `CUDA_VISIBLE_DEVICES=""`, çalışma dizini Linux diskinde) `python scripts/compile_hef.py` → `hef/*.hef`; Pi'de
 `python3 scripts/eval_hailo.py`. Pi'de CPU süre ölçümü: `.venv/bin/python scripts/pi_timing.py`.
 
 ## Ölçüm kodunun doğrulanması

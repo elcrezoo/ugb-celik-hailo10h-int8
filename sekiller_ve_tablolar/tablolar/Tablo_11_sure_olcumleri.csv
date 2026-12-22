@@ -1,5 +1,5 @@
 ﻿Yapılandırma,Girdi hazırlama (ms),Çıkarım (ms),Son işleme (ms),Toplam (ms),FPS
 "Pi 5 CPU, FP32 (ONNX Runtime)","1,9","142,1","7,0","151,1","6,6"
 "Pi 5 CPU, INT8 (ONNX Runtime)","1,9","71,5","7,1","80,6","12,4"
-"Pi 5 + Hailo-10H, INT8","2,1","27,9","11,1","41,1","24,3"
-"Pi 5 + Hailo-10H, INT8 + kapılı medyan","2,5","27,9","11,0","41,4","24,1"
+"Pi 5 + Hailo-10H, INT8","2,1","27,9","11,6","41,6","24,0"
+"Pi 5 + Hailo-10H, INT8 + kapılı medyan","2,4","27,9","11,1","41,4","24,1"

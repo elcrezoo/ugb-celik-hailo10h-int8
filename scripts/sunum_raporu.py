@@ -46,7 +46,7 @@ def main():
         ['Ön işleme fikri', '1 dk', 'Şekil 4: sabit filtre temiz görüntüyü de değiştirir, kapılı filtre dokunmaz.'],
         ['Eğitim', '1 dk', 'Şekil 5 ve Tablo 5: üç tohum, aşırı öğrenme yok.'],
         ['Ana sonuç', '3 dk', 'Tablo 7 ve Şekil 6, ardından radar Şekil 7. Mesaj: gürültü en zararlı, kalibrasyon işe yaramıyor, kapılı medyan kazandırıyor.'],
-        ['Platform farkı', '1 dk', 'Şekil 8: PC benzetimi ile Hailo temiz kalibrasyonda aynı, karışık kalibrasyonda Hailo daha kötü.'],
+        ['Platform farkı', '1 dk', "Şekil 8: PC benzetimi ile Hailo temiz kalibrasyonda aynı; karışık kalibrasyon Hailo'da bir tohumda temiz mAP'i düşürdü."],
         ['F1 ve karışıklık matrisi', '2 dk', 'Şekil 9–11: bozulmada model yanlış alarm vermiyor, hata kaçırıyor.'],
         ['Hız', '1 dk', "Şekil 13: Pi işlemcisi 12 FPS, Hailo 24 FPS; filtre ek yükü 1 ms'nin altında."],
         ['Canlı gösterim', '2 dk', 'Doğrulama paketi ile tek komut (Bölüm 6).'],
@@ -125,8 +125,8 @@ def main():
          "Kapılı medyan çokgeni yalnızca gürültü eksenlerinde dışa taşıyor; sabit filtre temiz ve karanlık eksenlerde içe çekiliyor."),
         ("Sekil_08_platform_karsilastirmasi_PC_Hailo.png", "Şekil 8. PC ve Hailo karşılaştırması",
          "Mavi PC'deki INT8 benzetimi, turuncu Hailo-10H'dir; numaralar Tablo 3'teki durumlardır.",
-         "Temiz kalibrasyonda iki platform neredeyse aynı; karışık kalibrasyonda (3, 4, 6) Hailo daha düşük. Bozuk "
-         "kalibrasyonun zararı gerçek çipte ortaya çıkıyor."),
+         "Temiz kalibrasyonda iki platform neredeyse aynı; karışık kalibrasyonda (3, 4, 6) Hailo ortalamada biraz daha düşük, fark tek tohumdan geliyor. Bozuk "
+         "kalibrasyonun sonucu gerçek çipte tohuma bağlı ve daha az öngörülebilir."),
         ("Sekil_09_Hailo10H_kesinlik_duyarlilik_F1.png", "Şekil 9. Kesinlik, duyarlılık, F1",
          "Güven ≥ 0,25 ve IoU ≥ 0,5 çalışma noktasında; (a) temiz, (b) bozuk ortalama.",
          f"Bozulmada duyarlılık kesinlikten çok daha fazla düşüyor: model hata kaçırıyor. Gürültüde F1 {T(f1nz[1], 'den')} "
@@ -244,8 +244,8 @@ def main():
          "tespit doğruluğu da tabloda var."),
         ("Neden üç tohum?", "Sonuçların tek bir şanslı eğitime bağlı olmadığını göstermek ve standart sapma verebilmek için."),
         ("Bozuk kalibrasyon neden işe yaramadı?",
-         "Kalibrasyon yalnızca değer aralıklarını ayarlar, gürültünün bozduğu bilgiyi geri getiremez. Hailo'da üstelik aralık "
-         "genişlediği için temiz görüntüler daha kaba temsil edildi ve temiz doğruluk düştü."),
+         "Kalibrasyon yalnızca değer aralıklarını ayarlar, gürültünün bozduğu bilgiyi geri getiremez. Hailo'da tohum 0 modelinde aralık "
+         "genişlediği için temiz görüntüler daha kaba temsil edildi ve temiz doğruluk 0,402'den 0,357'ye düştü; diğer iki tohumda bu olmadı."),
         ("Sabit medyan + CLAHE neden zarar verdi?",
          "Model filtrelenmemiş görüntülerle eğitildi. Filtre her görüntüyü değiştirince temiz görüntüler de modelin alışık "
          "olmadığı dağılıma kayıyor."),

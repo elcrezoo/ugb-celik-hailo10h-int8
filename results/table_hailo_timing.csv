@@ -1,0 +1,4 @@
+preprocess,ms_pre,ms_infer,ms_post,ms_total,fps
+fixed,2.39,27.87,11.17,41.44,24.13
+gated,2.45,27.9,11.08,41.49,24.1
+none,2.13,27.89,11.57,41.61,24.03

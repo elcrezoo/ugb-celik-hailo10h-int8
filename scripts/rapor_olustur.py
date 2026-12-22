@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).absolute().parents[1]
-sys.path.insert(0, str(Path.home() / ".claude" / "skills" / "akademik-yazim" / "scripts"))
+sys.path.insert(0, str(Path(__file__).absolute().parent / "akademik"))
 from docx_akademik import Belge  # noqa: E402
 
 R = ROOT / "results"
@@ -137,6 +137,10 @@ def main():
     gain5_pc = (p_[5][1] / p_[1][1] - 1) * 100
     d_mixed = h[3][0] - p_[3][0]
     d_clean = h[1][0] - p_[1][0]
+    _c = hl[(hl.corruption == "clean") & (hl.preprocess == "none")].pivot_table(index="seed", columns="model", values="map50_95")
+    hs_c, hs_m = _c["int8_clean"], _c["int8_mixed"]          # tohum başına temiz mAP (Hailo)
+    s_kotu = int((hs_c - hs_m).idxmax())                       # karışık kalibrasyonun en çok düşürdüğü tohum
+    std_m = float(hs_m.std()); std_c = float(hs_c.std())
     nz = {k: A(hl, k, "noise_l") for k in COND}
     nzh = {k: A(hl, k, "noise_h") for k in COND}
     f1 = {k: (PRF(hp, k), PRF(hp, k, "cor")) for k in COND}
@@ -164,8 +168,8 @@ def main():
         f"birlikte kullanımı ve gürültü düzeyi tahmin edilerek yalnızca gürültülü görüntüye medyan filtre uygulayan kapılı "
         f"ön işlemedir. Hailo-10H üzerinde önlemsiz modelin temiz test mAP@50-95 değeri {T(h[1][0], "dir")}; FP32 referans "
         f"model {t(fp_clean)} vermektedir. Gauss gürültüsü en zararlı bozulmadır: σ = 0,08'de mAP {T(nz[1], "e")}, σ = 0,18'de "
-        f"{T(nzh[1], "e")} düşmektedir. Bozuk görüntülerle kalibrasyon Hailo-10H'de temiz doğruluğu {T(h[1][0], "den")} "
-        f"{T(h[3][0], "e")} indirmiş, bozuk kümelerde de fayda sağlamamıştır. Sabit medyan + CLAHE temiz doğruluğu "
+        f"{T(nzh[1], "e")} düşmektedir. Bozuk görüntülerle kalibrasyon bozuk kümelerde fayda sağlamamış, Hailo-10H'de "
+        f"bir tohumda temiz doğruluğu {T(hs_c[s_kotu], "den")} {T(hs_m[s_kotu], "e")} indirerek sonucu tohuma bağlı hale getirmiştir. Sabit medyan + CLAHE temiz doğruluğu "
         f"{T(h[2][0], "e")} düşürmüştür. Kapılı medyan ise temiz doğruluğu değiştirmeden bozuk kümelerin ortalamasını "
         f"{T(h[1][1], "den")} {T(h[5][1], "e")} ({pct(gain5)}) çıkarmış, gürültülü kümede F1 değerini {T(f1nz[1], "den")} "
         f"{T(f1nz[5], "e")} yükseltmiştir. Hailo-10H'de görüntü başına uçtan uca süre {t(tms[2], 1)} ms ({t(fps[2], 1)} FPS) "
@@ -182,7 +186,8 @@ def main():
         f"corrupted images, their combination, and a noise-gated median filter that is applied only when the estimated "
         f"noise level is high. On the Hailo-10H the plain model reached a clean mAP@50-95 of {h[1][0]:.3f}, against "
         f"{fp_clean:.3f} for the FP32 reference. Gaussian noise was the most harmful corruption. Calibration with corrupted "
-        f"images lowered clean accuracy to {h[3][0]:.3f} and gave no gain under corruption, and fixed median + CLAHE lowered "
+        f"images gave no gain under corruption and, on the Hailo-10H, lowered clean accuracy from {hs_c[s_kotu]:.3f} to "
+        f"{hs_m[s_kotu]:.3f} for one of the three seeds, and fixed median + CLAHE lowered "
         f"clean accuracy to {h[2][0]:.3f}. The noise-gated median kept clean accuracy unchanged and raised the mean over "
         f"corrupted sets from {h[1][1]:.3f} to {h[5][1]:.3f} ({gain5:.0f}%). End-to-end latency on the Hailo-10H was "
         f"{tms[2]:.1f} ms per image ({fps[2]:.1f} FPS), about {tms[1] / tms[2]:.1f} times faster than INT8 on the Pi 5 CPU.")
@@ -372,11 +377,12 @@ def main():
         f"{T(h[1][0], "dir")}. Gauss gürültüsü en büyük kaybı doğurmaktadır: σ = 0,08'de {t(nz[1])}, σ = 0,18'de {t(nzh[1])}. "
         f"Bulanıklıkta değerler {t(A(hl, 1, 'blur_l'))} ve {t(A(hl, 1, 'blur_h'))}, karartmada {t(A(hl, 1, 'dark_l'))} ve "
         f"{T(A(hl, 1, 'dark_h'), "dir")}.")
-    b.p(f"Bozuk görüntülerle kalibrasyon (durum 3) temiz doğruluğu {T(h[3][0], "e")} indirmiş, bozuk kümelerin "
-        f"ortalamasını da {T(h[1][1], "den")} {T(h[3][1], "e")} düşürmüştür. Sabit medyan + CLAHE (durum 2) gürültülü kümede "
+    b.p(f"Bozuk görüntülerle kalibrasyon (durum 3) bozuk kümelerin ortalamasını artırmamış ({T(h[1][1], "den")} "
+        f"{t(h[3][1])} düzeyine inmiştir). Temiz doğruluk ortalamada {T(h[3][0], "e")} gerilemiş, ancak tohumlar arası "
+        f"standart sapma {T(std_c, "den")} {T(std_m, "e")} çıkmıştır. Sabit medyan + CLAHE (durum 2) gürültülü kümede "
         f"mAP'i {T(nz[1], "den")} {T(nz[2], "e")} çıkarmasına karşın temiz görüntüde {T(h[2][0], "e")}, karartmada "
         f"{T(A(hl, 2, 'dark_l'), "e")} düşürmüş; bozuk ortalaması {t(h[2][1])} ile durum 1'in altında kalmıştır. Kapılı "
-        f"medyan (durum 5) temiz, bulanık ve karanlık kümelerde durum 1 ile aynı sonucu verirken gürültülü kümelerde "
+        f"medyan (durum 5) temiz, bulanık ve karanlık kümelerde durum 1 ile neredeyse aynı sonucu verirken gürültülü kümelerde "
         f"mAP'i {t(nz[5])} ve {T(nzh[5], "e")} yükseltmiş, bozuk ortalamasını {T(h[5][1], "e")} ({pct(gain5)} artış) "
         f"çıkarmıştır. Kalibrasyonla kapılı medyanın birlikte kullanımı (durum 6, {t(h[6][1])}) ek bir kazanç "
         f"getirmemiştir.")
@@ -396,12 +402,14 @@ def main():
     b.baslik("4.4. Bilgisayar ve Hailo-10H Karşılaştırması", 2)
     b.p(f"Aynı model ve aynı ölçüm koduyla iki platformun karşılaştırması Şekil 8'de verilmiştir. Temiz kalibrasyonlu "
         f"modellerde Hailo-10H ile bilgisayardaki INT8 benzetimi arasındaki fark temiz testte {t(d_clean)} puandır. Karışık "
-        f"kalibrasyonlu modellerde ise Hailo-10H {t(-d_mixed)} puan daha düşük kalmaktadır. Bu, bozuk görüntülerin "
-        f"kalibrasyon kümesine katılmasının Hailo derleyicisinin ölçek seçimini olumsuz etkilediğini göstermektedir: "
-        f"bozuk görüntüler aktivasyon aralığını genişletmekte, temiz görüntülerdeki değerler daha kaba bir adımla "
-        f"temsil edilmektedir. Derleyicinin raporladığı çıkış katmanı sinyal-gürültü oranı da karışık kalibrasyonda daha "
-        f"düşüktür (kutu çıkışlarında yaklaşık 10–11 dB, temiz kalibrasyonda 17–18 dB). Ayrıntılı karşılaştırma Tablo "
-        f"8'dedir.")
+        f"kalibrasyonlu modellerde ortalama fark {t(d_mixed)} puandır; ancak bu ortalama tek bir tohumdan "
+        f"kaynaklanmaktadır. Tohum {s_kotu} için Hailo-10H'de karışık kalibrasyonlu modelin temiz mAP'i "
+        f"{T(hs_m[s_kotu], "dir")} (temiz kalibrasyonda {t(hs_c[s_kotu])}); diğer iki tohumda iki kalibrasyon arasındaki fark "
+        f"0,005 puanın altındadır. Derleyicinin raporladığı kutu çıkışı sinyal-gürültü oranı da bu tohumda "
+        f"karışık kalibrasyonda belirgin biçimde düşüktür (yaklaşık 10–11 dB, temiz kalibrasyonda 17–18 dB); tohum 2'de "
+        f"iki kalibrasyonun değerleri 0,5 dB içinde kalmıştır. Bozuk görüntüler aktivasyon aralığını genişlettiğinde "
+        f"bazı katmanlarda temiz değerler daha kaba bir adımla temsil edilebilmektedir; bunun hangi modelde ortaya "
+        f"çıkacağı önceden kestirilememektedir. Ayrıntılı karşılaştırma Tablo 8'dedir.")
     b.sekil(F / "Sekil_08_platform_karsilastirmasi_PC_Hailo.png",
             "Bilgisayar (ONNX Runtime INT8) ve Hailo-10H sonuçlarının karşılaştırılması: (a) temiz test, (b) bozuk "
             "kümelerin ortalaması. Durum numaraları Tablo 3'tekiyle aynıdır.", 16)
@@ -427,7 +435,7 @@ def main():
     b.p("Şekil 11'deki karışıklık matrisleri hataların türünü göstermektedir. Temiz görüntüde sınıflar arası karışma "
         "çok azdır; hataların büyük bölümü arka plan satırında, kaçırılan kutular olarak görülmektedir. Çatlak ağı (crazing) ve hadde "
         "tufalı (rolled-in scale) sınıfları temiz görüntüde de en çok kaçırılan sınıflardır. Gürültülü görüntüde kaçırılan "
-        "kutu oranı leke dışındaki tüm sınıflarda %80'in üzerine çıkmakta ve arka plandaki gürültülü bölgelerin bir "
+        "kutu oranı leke dışındaki tüm sınıflarda %80 düzeyine ya da üzerine çıkmakta ve arka plandaki gürültülü bölgelerin bir "
         "kısmı çatlak ağı olarak işaretlenmektedir. Kapılı medyan; çizik, leke, kalıntı ve oyuk yüzey sınıflarındaki "
         "kaçırmaları azaltmakta ve sahte çatlak ağı tahminlerini büyük ölçüde ortadan kaldırmaktadır. Buna karşılık "
         "çatlak ağı sınıfında kaçırma oranı artmaktadır: bu sınıfın ince çatlak dokusu medyan filtreyle "
@@ -475,7 +483,7 @@ def main():
     b.baslik("4.11. Araştırma Sorularının Değerlendirilmesi", 2)
     b.tablo("Araştırma sorularına ilişkin bulguların özeti", [
         ["AS1", f"Gürültü en zararlı bozulmadır (Hailo, σ = 0,08: {t(nz[1])}). PC'de INT8 ile FP32'nin dayanıklılığı benzerdir.", "Kısmen desteklendi"],
-        ["AS2", f"Bozuk kalibrasyon kazanç sağlamamış; Hailo-10H'de temiz mAP'i {T(h[1][0], "den")} {T(h[3][0], "e")} düşürmüştür.", "Desteklenmedi"],
+        ["AS2", f"Bozuk kalibrasyon bozuk kümelerde kazanç sağlamamış; Hailo-10H'de bir tohumda temiz mAP'i {T(hs_c[s_kotu], "den")} {T(hs_m[s_kotu], "e")} düşürmüştür.", "Desteklenmedi"],
         ["AS3", f"Sabit medyan + CLAHE net zararlı; kapılı medyan temiz mAP'i korurken bozuk ortalamayı {pct(gain5)} artırmıştır.", "Kapılı biçimde desteklendi"],
         ["AS4", f"Temiz kalibrasyonda platform farkı {t(d_clean)} puandır; Hailo-10H {t(fps[2], 1)} FPS ile Pi işlemcisinden {t(tms[1] / tms[2], 1)} kat hızlıdır.", "Desteklendi"]],
         ["Soru", "Bulgu", "Sonuç"], sola=(1,), genislik=[1.5, 11, 3.5])
@@ -486,9 +494,9 @@ def main():
     b.p(f"Bozuk görüntülerle kalibrasyonun fayda sağlamaması, Karimov ve arkadaşlarının COCO üzerinde TensorRT ile "
         f"elde ettiği bulguyla {c('karimov')} uyumludur. Bu çalışmada aynı sonuç farklı bir veri kümesinde ve farklı bir "
         f"derleyicide de gözlenmiştir. Kalibrasyon yalnızca aktivasyonların ölçek katsayılarını belirler; gürültünün "
-        f"bozduğu öznitelikleri düzeltemez. Hailo-10H'de karışık kalibrasyonun temiz doğruluğu belirgin biçimde düşürmesi "
-        f"ise derleyicinin ölçekleri kalibrasyon kümesindeki uç değerlere göre seçmesiyle açıklanabilir. Bilgisayardaki "
-        f"ONNX Runtime benzetimi bu etkiyi göstermemiştir; dolayısıyla INT8 kararlarının yalnızca bilgisayarda "
+        f"bozduğu öznitelikleri düzeltemez. Hailo-10H'de karışık kalibrasyonun bir tohumda temiz doğruluğu belirgin biçimde "
+        f"düşürmesi ise derleyicinin ölçekleri kalibrasyon kümesindeki uç değerlere göre seçmesiyle açıklanabilir. "
+        f"Bilgisayardaki ONNX Runtime benzetimi aynı tohumda bu etkiyi göstermemiştir; dolayısıyla INT8 kararlarının yalnızca bilgisayarda "
         f"benzetimle verilmesi hedef donanımdaki davranışı yansıtmayabilir.")
     b.baslik("5.2. Klasik Filtre Ne Zaman Kullanılmalı?", 2)
     b.p("Sabit medyan + CLAHE gürültülü görüntüde kazanç sağlasa da her görüntüye uygulandığında modelin eğitildiği "
@@ -504,7 +512,7 @@ def main():
     b.madde("Kapı eşiği doğrulama kümesinde seçilmiştir. Farklı bir kamera veya aydınlatma düzeninde eşiğin yeniden "
             "ayarlanması gerekebilir.")
     b.madde("Hailo derlemesinde optimizasyon düzeyi 1 kullanılmıştır. Daha yüksek düzeyler (ör. ince ayarlı nicemleme) "
-            "karışık kalibrasyonun kaybını azaltabilir; bu, işlemcide derleme süresi nedeniyle denenmemiştir.")
+            "karışık kalibrasyonun tohuma bağlı kaybını azaltabilir; bu, işlemcide derleme süresi nedeniyle denenmemiştir.")
     b.madde("Ultralytics'in kendi doğrulaması 672 piksellik dolgulu giriş kullandığı için daha yüksek mAP "
             "vermektedir; bu çalışmada tüm modeller aynı 640 piksellik girişle ölçüldüğünden mutlak değerler bu rakamdan "
             "düşüktür, karşılaştırmalar ise kendi içinde tutarlıdır.")
@@ -514,7 +522,7 @@ def main():
     b.p(f"Bu çalışmada INT8 YOLO11n modelinin çelik yüzey hatalarını tespit etme başarısı gürültü, bulanıklık ve "
         f"karanlık altında, bilgisayarda ve Raspberry Pi 5 üzerindeki Hailo-10H NPU'sunda altı koruma durumuyla "
         f"incelenmiştir. Gauss gürültüsü en büyük tehdittir. Bozuk görüntülerle kalibrasyon bu kaybı azaltmamış, "
-        f"Hailo-10H'de temiz doğruluğu da düşürmüştür. Her görüntüye uygulanan medyan + CLAHE temiz görüntüye zarar "
+        f"Hailo-10H'de bir tohumda temiz doğruluğu da düşürmüştür. Her görüntüye uygulanan medyan + CLAHE temiz görüntüye zarar "
         f"verdiği için net etkisi olumsuzdur. Aynı medyan filtre yalnızca gürültü tahmin edildiğinde devreye "
         f"sokulduğunda temiz doğruluk değişmemekte, bozuk kümelerin ortalaması {pct(gain5)} artmakta ve ek süre 1 ms'nin "
         f"altında kalmaktadır. Hailo-10H, Pi 5 işlemcisine göre yaklaşık {t(tms[1] / tms[2], 1)} kat daha hızlı çalışarak "
