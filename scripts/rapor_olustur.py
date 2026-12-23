@@ -104,10 +104,10 @@ KAYNAK = {
     "jacob": 'B. Jacob __et al.__, "Quantization and training of neural networks for efficient integer-arithmetic-only inference," in __Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)__, 2018, pp. 2704–2713.',
     "krish": 'R. Krishnamoorthi, "Quantizing deep convolutional networks for efficient inference: A whitepaper," arXiv:1806.08342, 2018.',
     "nagel": 'M. Nagel, M. Fournarakis, R. A. Amjad, Y. Bondarenko, M. van Baalen, and T. Blankevoort, "A white paper on neural network quantization," arXiv:2106.08295, 2021.',
-    "karimov": 'T. Karimov, H. Imani, and A. Kazakov, "Quantization robustness to input degradations for object detection," arXiv:2508.19600, 2025.',
+    "karimov": 'T. Karimov, H. Imani, and A. Kazakov, "Quantization robustness to input degradations for object detection," in __Proc. Innov. Intell. Syst. Appl. Conf. (ASYU)__, Bursa, Türkiye, 2025, doi: 10.1109/ASYU67174.2025.11208310.',
     "robustmq": 'Y. Xiao, A. Liu, T. Zhang, H. Qin, J. Guo, and X. Liu, "RobustMQ: Benchmarking robustness of quantized models," __Vis. Intell.__, vol. 1, Art. no. 30, 2023, doi: 10.1007/s44267-023-00031-w.',
     "hendrycks": 'D. Hendrycks and T. Dietterich, "Benchmarking neural network robustness to common corruptions and perturbations," in __Proc. Int. Conf. Learn. Represent. (ICLR)__, 2019.',
-    "michaelis": 'C. Michaelis __et al.__, "Benchmarking robustness in object detection: Autonomous driving when winter is coming," arXiv:1907.07484, 2019.',
+    "michaelis": 'C. Michaelis __et al.__, "Benchmarking robustness in object detection: Autonomous driving when winter is coming," in __NeurIPS Workshop Mach. Learn. Auton. Driving (ML4AD)__, 2019, arXiv:1907.07484.',
     "choi": 'R. Choi, H. Lee, B.-S. Kim, S. Kim, and M. Y. Kim, "Noise-resilient masked face detection using quantized DnCNN and YOLO," __Electronics__, vol. 15, no. 1, Art. no. 143, 2026.',
     "dncnn": 'K. Zhang, W. Zuo, Y. Chen, D. Meng, and L. Zhang, "Beyond a Gaussian denoiser: Residual learning of deep CNN for image denoising," __IEEE Trans. Image Process.__, vol. 26, no. 7, pp. 3142–3155, 2017.',
     "huang": 'T. Huang, G. Yang, and G. Tang, "A fast two-dimensional median filtering algorithm," __IEEE Trans. Acoust., Speech, Signal Process.__, vol. 27, no. 1, pp. 13–18, 1979.',
@@ -117,9 +117,14 @@ KAYNAK = {
     "voc": 'M. Everingham, L. Van Gool, C. K. I. Williams, J. Winn, and A. Zisserman, "The PASCAL visual object classes (VOC) challenge," __Int. J. Comput. Vis.__, vol. 88, no. 2, pp. 303–338, 2010.',
     "coco": 'T.-Y. Lin __et al.__, "Microsoft COCO: Common objects in context," in __Proc. Eur. Conf. Comput. Vis. (ECCV)__, 2014, pp. 740–755.',
     "padilla": 'R. Padilla, S. L. Netto, and E. A. B. da Silva, "A survey on performance metrics for object-detection algorithms," in __Proc. Int. Conf. Syst., Signals Image Process. (IWSSIP)__, 2020, pp. 237–242.',
-    "ort": 'ONNX Runtime Developers, "ONNX Runtime," 2021. [Online]. Available: https://onnxruntime.ai',
+    "ort": 'ONNX Runtime Developers, "ONNX Runtime," ver. 1.26.0, 2018. [Online]. Available: https://onnxruntime.ai (erişim: Aralık 2026)',
     "hailo": 'Hailo Technologies Ltd., "Hailo Dataflow Compiler user guide," ver. 5.1, 2025. [Online]. Available: https://hailo.ai/developer-zone/',
-    "rpi": 'Raspberry Pi Ltd., "AI HAT+ documentation," 2026. [Online]. Available: https://www.raspberrypi.com/documentation/accessories/ai-hat-plus.html',
+    "rpi": 'Raspberry Pi Ltd., "AI HATs," Raspberry Pi documentation, 2026. [Online]. Available: https://www.raspberrypi.com/documentation/accessories/ai-hat-plus.html (erişim: Aralık 2026)',
+    "lee": 'J. K. Lee and Y.-H. Sohn, "Selective preprocessing policy for agricultural edge AI under image degradation," __Sensors__, vol. 26, no. 23, Art. no. 7451, 2026, doi: 10.3390/s26237451.',
+    "na": 'T. Na, M. Lee, B. A. Mudassar, P. Saha, J. H. Ko, and S. Mukhopadhyay, "Mixture of pre-processing experts model for noise robust deep learning on resource constrained platforms," in __Proc. Int. Joint Conf. Neural Netw. (IJCNN)__, 2019, doi: 10.1109/IJCNN.2019.8851932.',
+    "wang": 'Z. Wang, T. Ding, S. Liang, H. Cui, and X. Gao, "Workpiece surface defect detection based on YOLOv11 and edge computing," __PLoS One__, vol. 20, no. 7, Art. no. e0327546, 2025, doi: 10.1371/journal.pone.0327546.',
+    "akhmedov": 'F. Akhmedov __et al.__, "Accuracy–efficiency trade-offs in embedded steel-surface defect detection," __J. Imaging__, vol. 12, no. 12, Art. no. 613, 2026, doi: 10.3390/jimaging12120613.',
+    "zou": 'X. Zou, Y. Yao, J. Chen, C. Xu, and T. Liu, "Computer vision-based steel surface defect detection: A survey," __Sensors__, vol. 26, no. 21, Art. no. 6705, 2026, doi: 10.3390/s26216705.',
 }
 
 
@@ -200,13 +205,13 @@ def main():
         f"hadde tufalı ve çizik gibi hataların erken bulunması hem kaliteyi hem de malzeme kaybını doğrudan etkiler. NEU-DET "
         f"veri kümesi {c('neu')} bu altı hata türü için kutu etiketleri sunan ve tespit modellerinin karşılaştırılmasında "
         f"yaygın olarak kullanılan bir kıyas kümesidir {c('lv')}. Tek aşamalı YOLO ailesi {c('yolo')} gerçek zamanlı "
-        f"çalışabildiği için bu tür denetim görevlerinde sık tercih edilmektedir; bu çalışmada ailenin en küçük güncel "
-        f"modeli olan YOLO11n {c('yolo11', 'ultra')} kullanılmıştır.")
+        f"çalışabildiği için çelik yüzey denetiminde sık tercih edilmektedir {c('zou')}; bu çalışmada YOLO11 ailesinin en "
+        f"küçük modeli olan YOLO11n {c('yolo11', 'ultra')} kullanılmıştır.")
     b.p(f"Modelin hattın yanında, düşük maliyetli ve düşük güçlü bir kenar cihazında çalışması için ağırlıkların ve "
         f"ara çıkışların 8 bitlik tamsayılara indirgenmesi gerekir {c('jacob', 'krish', 'nagel')}. Nicemleme temiz "
         f"görüntülerde genellikle küçük bir doğruluk kaybıyla sonuçlanır. Bununla birlikte, nicemlenmiş modellerin doğal "
-        f"bozulmalara karşı daha kırılgan olabileceği sınıflandırmada {c('robustmq')} ve genel nesne tespitinde "
-        f"{c('karimov')} gösterilmiştir. Karimov ve arkadaşları, bozuk görüntülerle yapılan kalibrasyonun çoğu durumda "
+        f"bozulmalara karşı daha kırılgan olabileceği sınıflandırmada {c('robustmq')} ve genel nesne tespitinde, "
+        f"özellikle gürültü altında {c('karimov')} gösterilmiştir. Karimov ve arkadaşları, bozuk görüntülerle yapılan kalibrasyonun çoğu durumda "
         f"belirgin yarar sağlamadığını raporlamış; çalışmalarının COCO veri kümesi ve TensorRT ile sınırlı kaldığını "
         f"belirtmiştir {c('karimov')}.")
     b.p("Endüstriyel kameralarda karşılaşılan bozulmaların başında sensör gürültüsü, odak kaçması veya titreşimden doğan "
@@ -222,19 +227,25 @@ def main():
             "temiz görüntülere zarar vermeden kullanılabilir mi?")
     b.madde("**AS4.** Hailo-10H üzerindeki sonuçlar bilgisayardaki INT8 benzetimiyle ne ölçüde örtüşmekte ve "
             "kenar cihazda görüntü başına süre ne olmaktadır?")
-    b.p("Bildiğimiz kadarıyla bu çalışma, gerçek bir kenar NPU'su üzerinde klasik ön işlemeyi ve kalibrasyonu aynı "
-        "deney düzeninde karşılaştıran ilk çalışmalardan biridir. Çalışmanın katkıları; altı koruma durumunun üç tohum ve "
-        "yedi test kümesinde Hailo-10H üzerinde ölçülmesi, gürültü düzeyine göre devreye giren basit bir kapılı medyan "
-        "ön işlemesinin önerilmesi ve aynı ölçüm kodunun bilgisayar ile kenar cihaz arasında paylaşılarak platform "
-        "farkının ayrıştırılmasıdır.")
+    b.p(f"Bildiğimiz kadarıyla bu çalışma, endüstriyel bir nesne tespiti görevinde klasik ön işlemeyi ve bozuk "
+        f"görüntülerle kalibrasyonu gerçek bir kenar NPU'su üzerinde aynı deney düzeninde karşılaştıran ilk çalışmalardan "
+        f"biridir. Seçmeli ön işleme fikri daha önce Hailo-8L üzerinde sınıflandırma için {c('lee')} ve öğrenilen bir kapıyla "
+        f"nesne tespiti için {c('na')} kullanılmıştır. Çalışmanın katkıları; altı koruma durumunun üç tohum ve yedi test "
+        f"kümesinde Hailo-10H üzerinde ölçülmesi, bu fikrin tek eşikli basit bir biçiminin (kapılı medyan) INT8 bir "
+        f"dedektöre uyarlanıp kalibrasyonla birlikte ölçülmesi ve aynı ölçüm kodunun bilgisayar ile kenar cihaz arasında "
+        f"paylaşılarak platform farkının ayrıştırılmasıdır.")
 
     # ---- 2 İlgili çalışmalar
     b.baslik("2. İlgili Çalışmalar", 1)
     b.baslik("2.1. Çelik Yüzey Hatalarının Tespiti", 2)
     b.p(f"He ve arkadaşları NEU-DET kümesini tanıtmış ve çok katmanlı öznitelikleri birleştiren bir tespit ağıyla bu "
         f"kümedeki altı hata türünü kutu düzeyinde bulmuştur {c('neu')}. Lv ve arkadaşları metal yüzey hataları için daha "
-        f"büyük bir kıyas kümesi ve tespit ağı önermiştir {c('lv')}. Bu çalışmalar temiz görüntülere odaklanmakta, "
-        f"nicemleme ve görüntü bozulmalarını ele almamaktadır.")
+        f"büyük bir kıyas kümesi ve tespit ağı önermiştir {c('lv')}. Bu iki çalışma temiz görüntülere odaklanmakta, "
+        f"nicemleme ve görüntü bozulmalarını ele almamaktadır. Zou ve arkadaşlarının derlemesi bu alandaki derin öğrenme "
+        f"yöntemlerini özetlemektedir {c('zou')}. Kenar cihazlara yönelik olarak Wang ve arkadaşları NEU-DET üzerinde "
+        f"eğittikleri YOLOv11 modelini nicemleyip RK3568 NPU'suna taşımış {c('wang')}, Akhmedov ve arkadaşları ise "
+        f"NEU-DET'te YOLO11 modellerinin INT8 nicemlemeyle bir Jetson cihazındaki doğruluk ve hız dengesini "
+        f"incelemiştir {c('akhmedov')}. Bu çalışmalar bozuk girdiler altında bir karşılaştırma içermemektedir.")
     b.baslik("2.2. Nicemleme", 2)
     b.p(f"Jacob ve arkadaşları yalnızca tamsayı aritmetiğiyle çıkarım yapılmasını sağlayan nicemleme şemasını "
         f"tanımlamıştır {c('jacob')}. Eğitim sonrası statik nicemlemede ağırlıkların ölçek katsayıları doğrudan, "
@@ -251,12 +262,17 @@ def main():
         f"bozulmaya duyarlı kalibrasyonun tutarlı bir kazanç sağlamadığını raporlamıştır {c('karimov')}. Choi ve "
         f"arkadaşları ise gürültüye karşı nicemlenmiş bir DnCNN gürültü giderici {c('dncnn')} ile YOLO dedektörünü art arda "
         f"çalıştırmış ve bir Jetson cihazında kazanç elde etmiştir {c('choi')}. Bu yaklaşım ikinci bir derin ağ "
-        f"gerektirdiği için hesaplama yükünü artırmaktadır.")
+        f"gerektirdiği için hesaplama yükünü artırmaktadır. Na ve arkadaşları, kısıtlı donanımlar için girdinin bozulma "
+        f"türünü öğrenilen bir kapı ağıyla tanıyıp uygun ön işleme birimine yönlendiren bir yapı önermiştir {c('na')}. "
+        f"Lee ve Sohn ise Raspberry Pi 5 ve Hailo-8L üzerinde, Immerkær gürültü tahminine dayalı seçmeli klasik ön "
+        f"işlemeyi bitki yaprağı sınıflandırmasında sabit ön işlemeyle karşılaştırmıştır {c('lee')}.")
     b.baslik("2.4. Çalışmanın Konumu", 2)
-    b.p("Önceki çalışmalar ya genel veri kümeleri ve masaüstü/sunucu hızlandırıcılarıyla sınırlıdır ya da gürültü "
-        "giderme için ek bir ağ kullanmaktadır. Bu çalışma; endüstriyel bir veri kümesinde, Hailo-10H gibi düşük güçlü "
-        "bir NPU üzerinde, bir derin ağ yerine derste işlenen klasik filtreleri kalibrasyonla aynı protokol içinde "
-        "karşılaştırmaktadır.")
+    b.p(f"Bozulma ve kalibrasyon üzerine yapılan çalışmalar genel veri kümeleri ve masaüstü hızlandırıcılarıyla "
+        f"sınırlıdır {c('karimov')} ya da gürültü giderme için ek bir ağ kullanmaktadır {c('choi')}. NEU-DET'i bir kenar "
+        f"NPU'sunda çalıştıran çalışmada {c('wang')} bozulma testi yoktur; Hailo üzerinde seçmeli klasik ön işlemeyi "
+        f"inceleyen çalışma {c('lee')} ise bir sınıflandırma görevini ele almakta ve kalibrasyonla karşılaştırma "
+        f"yapmamaktadır. Bu çalışma; endüstriyel bir nesne tespiti görevinde, Hailo-10H NPU'su üzerinde, klasik "
+        f"filtreleri bozuk görüntülerle kalibrasyonla aynı protokol içinde karşılaştırmaktadır.")
 
     # ---- 3 Yöntem
     b.baslik("3. Materyal ve Yöntem", 1)
@@ -276,7 +292,8 @@ def main():
             "Veri ayrımı: (a) sınıf başına görüntü sayısı, (b) sınıf başına etiketli kutu sayısı. Görüntü sayısı "
             "dengelidir; kutu sayısı sınıfa göre değişmektedir.", 15.5)
     b.baslik("3.2. Görüntü Bozulmaları", 2)
-    b.p(f"Test görüntülerine ImageNet-C düzenine {c('hendrycks')} uygun üç bozulma iki şiddette eklenmiştir: Gauss "
+    b.p(f"Test görüntülerine üç bozulma iki şiddette eklenmiştir. Gürültü ve bulanıklık değerleri ImageNet-C'nin "
+        f"{c('hendrycks')} 1. ve 3. şiddet düzeylerinden alınmış, karartma bu çalışma için eklenmiştir: Gauss "
         f"gürültüsü (standart sapma σ = 0,08 ve 0,18; piksel değerleri 0–1 aralığında), Gauss bulanıklığı (σ = 1 ve 3 piksel) "
         f"ve gama dönüşümüyle karartma (γ = 1,8 ve 2,5). Temiz küme ile birlikte yedi test kümesi elde edilmiştir "
         f"(Şekil 2). Etiketler bozulmadan etkilenmez; bozuk görüntüler sabit tohumla üretilip kayıpsız PNG olarak "
@@ -306,7 +323,7 @@ def main():
     b.p(f"**Sabit ön işleme.** Her görüntüye önce 3 × 3 medyan filtre {c('huang')}, ardından CLAHE {c('pizer', 'zuiderveld')} "
         f"(kırpma sınırı 1,0, 8 × 8 karo) uygulanır. Ayarlar doğrulama kümesinde 21 aday arasından seçilmiştir.")
     b.p(f"**Kapılı ön işleme.** Görüntünün gürültü standart sapması Immerkær yöntemiyle {c('immerkaer')} tahmin edilir "
-        f"(σ̂). Bu yöntem görüntüyü 3 × 3 bir Laplace farkı çekirdeğiyle evriştirip mutlak değerlerin ortalamasından σ̂'yi "
+        f"(σ̂); aynı tahmin, seçmeli ön işleme için Lee ve Sohn tarafından da kullanılmıştır {c('lee')}. Bu yöntem görüntüyü 3 × 3 bir Laplace farkı çekirdeğiyle evriştirip mutlak değerlerin ortalamasından σ̂'yi "
         f"tek geçişte hesaplar. σ̂ > 0,06 ise 5 × 5 medyan filtre uygulanır, aksi halde görüntüye dokunulmaz. Doğrulama "
         f"kümesinde temiz görüntülerin %95'inin σ̂ değeri 0,034'ün altında, σ = 0,08 gürültülü görüntülerin %95'inin "
         f"σ̂ değeri 0,072'nin üzerindedir; eşik bu iki dağılımın arasından seçilmiştir. Şekil 4'te iki ön işlemenin temiz "
@@ -518,13 +535,15 @@ def main():
         f"elde ettiği bulguyla {c('karimov')} uyumludur. Bu çalışmada aynı sonuç farklı bir veri kümesinde ve farklı bir "
         f"derleyicide de gözlenmiştir. Kalibrasyon yalnızca aktivasyonların ölçek katsayılarını belirler; gürültünün "
         f"bozduğu öznitelikleri düzeltemez. Hailo-10H'de karışık kalibrasyonun bir tohumda temiz doğruluğu belirgin biçimde "
-        f"düşürmesi ise derleyicinin ölçekleri kalibrasyon kümesindeki uç değerlere göre seçmesiyle açıklanabilir. "
+        f"düşürmesinin bir olası açıklaması, derleyicinin ölçekleri kalibrasyon kümesindeki uç değerlere göre seçmesidir; "
+        f"bu çalışmada bu neden ayrıca doğrulanmamıştır. "
         f"Bilgisayardaki ONNX Runtime benzetimi aynı tohumda bu etkiyi göstermemiştir; dolayısıyla INT8 kararlarının yalnızca bilgisayarda "
         f"benzetimle verilmesi hedef donanımdaki davranışı yansıtmayabilir.")
     b.baslik("5.2. Klasik Filtre Ne Zaman Kullanılmalı?", 2)
     b.p("Sabit medyan + CLAHE gürültülü görüntüde kazanç sağlasa da her görüntüye uygulandığında modelin eğitildiği "
         "dağılımı değiştirmekte ve temiz görüntüdeki doğruluğu düşürmektedir. Model filtrelenmemiş görüntülerle "
-        "eğitildiği için filtre, yalnızca gerçekten gerekli olduğunda devreye girmelidir. Kapılı medyan bu fikri tek bir "
+        "eğitildiği için filtre, yalnızca gerçekten gerekli olduğunda devreye girmelidir. Benzer seçmeli yaklaşımlar "
+        f"sınıflandırmada {c('lee')} ve öğrenilen bir kapıyla tespitte {c('na')} kullanılmıştır; kapılı medyan bu fikri tek bir "
         "gürültü tahmini ve bir eşikle uygulamaktadır. Ek hesap yükü 1 ms'nin altında kaldığı ve ikinci bir derin ağ "
         "gerektirmediği için kenar cihazlarda doğrudan kullanılabilir. Çalışmanın sorusu böylece \"filtre mi, kalibrasyon "
         "mu?\" yerine \"filtre ne zaman?\" biçimine dönüşmektedir.")

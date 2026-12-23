@@ -39,9 +39,12 @@ sağlamadığını raporlamış; çalışmalarının tek bir model ailesi, COCO 
 olduğunu belirtmiştir.
 
 Bu çalışma, aynı soruyu endüstriyel bir veri kümesinde ele almakta ve kalibrasyonu derste
-işlenen klasik filtrelerle doğrudan karşılaştırmaktadır. Bildiğimiz kadarıyla, gerçek bir kenar
-NPU'su üzerinde klasik ön işlemeyi ve kalibrasyonu aynı deney düzeninde karşılaştıran ilk
-çalışmalardan biridir.
+işlenen klasik filtrelerle doğrudan karşılaştırmaktadır. Bildiğimiz kadarıyla, endüstriyel bir nesne tespiti
+görevinde klasik ön işlemeyi ve bozuk görüntülerle kalibrasyonu gerçek bir kenar NPU'su üzerinde
+aynı deney düzeninde karşılaştıran ilk çalışmalardan biridir. Seçmeli ön işleme fikri daha önce
+Hailo-8L üzerinde sınıflandırma için (Lee ve Sohn, 2026) ve öğrenilen bir kapıyla nesne tespiti için
+(Na ve ark., 2019) kullanılmıştır; buradaki katkı, bu fikrin tek eşikli basit bir biçiminin INT8 bir
+dedektörde kalibrasyonla birlikte ölçülmesidir.
 
 ## 2. Yöntem
 
@@ -188,7 +191,7 @@ Hailo-10H NPU'sunda da elde edilmiştir (%23, 24 FPS). Böylece "filtre mi, kali
 
 ## Kaynakça
 
-1. Karimov, T., Imani, H., Kazakov, A. (2025). Quantization Robustness to Input Degradations for Object Detection. arXiv:2508.19600.
+1. Karimov, T., Imani, H., Kazakov, A. (2025). Quantization Robustness to Input Degradations for Object Detection. ASYU 2025. DOI: 10.1109/ASYU67174.2025.11208310
 2. Nagel, M. ve ark. (2021). A White Paper on Neural Network Quantization. arXiv:2106.08295.
 3. Xiao, Y. ve ark. (2023). RobustMQ: Benchmarking Robustness of Quantized Models. Visual Intelligence. DOI: 10.1007/s44267-023-00031-w
 4. Hendrycks, D., Dietterich, T. (2019). Benchmarking Neural Network Robustness to Common Corruptions and Perturbations. ICLR 2019.
@@ -200,3 +203,5 @@ Hailo-10H NPU'sunda da elde edilmiştir (%23, 24 FPS). Böylece "filtre mi, kali
 10. Immerkær, J. (1996). Fast Noise Variance Estimation. Computer Vision and Image Understanding, 64(2), 300–302.
 11. Ultralytics (2026). Hailo Export for Ultralytics YOLO Models. docs.ultralytics.com/integrations/hailo
 12. Raspberry Pi Ltd. (2026). AI HAT+ / AI HAT+ 2 Documentation.
+13. Lee, J. K., Sohn, Y.-H. (2026). Selective Preprocessing Policy for Agricultural Edge AI Under Image Degradation. Sensors, 26(23), 7451. DOI: 10.3390/s26237451
+14. Na, T. ve ark. (2019). Mixture of Pre-processing Experts Model for Noise Robust Deep Learning on Resource Constrained Platforms. IJCNN 2019. DOI: 10.1109/IJCNN.2019.8851932

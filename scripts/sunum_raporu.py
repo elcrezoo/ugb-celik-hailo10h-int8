@@ -260,8 +260,10 @@ def main():
          "çipin yalnızca çıkarım hızı."),
         ("Eğitim neden Colab'da değil?", "Aynı kod yerel RTX 4050 GPU'da çalıştırıldı; sonuç etkilenmez, süre daha kısa oldu."),
         ("Bu çalışma literatürde ilk mi?",
-         "Bildiğimiz kadarıyla, gerçek bir kenar NPU'su üzerinde klasik ön işlemeyi ve kalibrasyonu aynı deney düzeninde "
-         "karşılaştıran ilk çalışmalardan biridir."),
+         "Bildiğimiz kadarıyla, endüstriyel bir nesne tespiti görevinde klasik ön işlemeyi ve bozuk görüntülerle kalibrasyonu "
+         "gerçek bir kenar NPU'su üzerinde aynı deney düzeninde karşılaştıran ilk çalışmalardan biridir. Seçmeli ön işleme "
+         "fikri yeni değil: Lee ve Sohn (2026) Hailo-8L'de sınıflandırma için, Na ve arkadaşları (2019) öğrenilen bir kapıyla "
+         "kullandı. Bu çalışmanın katkısı, bunun basit bir biçimini INT8 dedektöre uyarlayıp kalibrasyonla birlikte ölçmektir."),
         ("Bulanıklık ve karanlıkta neden kazanç yok?",
          "Kapı yalnızca gürültüye bakıyor. Bulanıklık ve karanlık için ayrı bir kapı (ör. keskinlik veya parlaklık ölçümü) "
          "sonraki çalışma olarak önerildi."),
