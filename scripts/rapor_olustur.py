@@ -351,6 +351,29 @@ def main():
         "aralığında kalmış, frekans kısılması (throttling) kaydedilmemiştir.")
     csv_tablo(b, "Tablo_12_yazilim_ve_donanim.csv", "Kullanılan yazılım kütüphaneleri ve donanım", genislik=[5.5, 10.5])
 
+    b.baslik("3.9. Çalışma Süreci ve Deney Ortamı", 2)
+    _tr = [float(x.replace(",", ".")) for x in tr3["Eğitim süresi (dk)"]] if "Eğitim süresi (dk)" in tr3 else []
+    b.p("Çalışma toplam yaklaşık bir haftada tamamlanmıştır. İlk iki gün "
+        "literatür taramasına ayrılmış; kenar cihazlarda nicemleme, bozulmalara dayanıklılık ve çelik yüzey hatası "
+        "tespiti üzerine çalışmalar incelenmiş, kullanılan kaynaklar doğrulanmıştır. Bu taramaya dayanarak ilgili "
+        "çalışmalar derlenmiş, model (YOLO11n) ve veri kümesi (NEU-DET) bir günde belirlenmiştir. Bir gün de veri "
+        "kümesinin hazırlanması, bozulmaların üretilmesi, kodların yazılması ve deney düzeninin kurulmasıyla "
+        "geçmiştir. Kalan sürede model eğitimi, nicemleme, Hailo derlemeleri, cihaz üzerindeki ölçümler ve raporlama "
+        "yapılmıştır.")
+    b.p(f"Deneylerin bu sürede tamamlanabilmesinde iki cihazın birlikte kullanılması belirleyici olmuştur. Modeller "
+        f"dizüstü bilgisayarın GPU'sunda eğitilmiş (tohum başına {t(min(_tr), 0) if _tr else '30'}–{t(max(_tr), 0) if _tr else '42'} dk), "
+        f"bilgisayardaki INT8 benzetimi ve Hailo derlemeleri aynı makinede yapılmıştır. Raspberry Pi 5 ve Hailo-10H "
+        f"çipi elde bulunduğu için her derlenen model aynı gün gerçek donanımda ölçülebilmiş, bilgisayardaki sonuçlar "
+        f"kenar cihazda doğrulanabilmiştir. Altı HEF dosyasının derlenmesi toplam yaklaşık 5 saat, bir tohumun Pi "
+        f"üzerindeki 42 ölçümü yaklaşık 10 dakika sürmüştür. Uzun derlemeler sırasında Pi ekranında her 2 dakikada "
+        f"güncellenen bir durum paneliyle ilerleme izlenmiştir.")
+    b.p("Hailo tarafında karşılaşılan başlıca güçlükler şunlardır. Dataflow Compiler'a erişim üretici geliştirici "
+        "portalı üzerinden sağlandığı için gecikmiş, bu sürede deneyler bilgisayardaki ONNX Runtime benzetimiyle "
+        "sürdürülmüştür. Derleyici sürümü cihazdaki HailoRT 5.1.1 ile uyumlu olacak biçimde 5.1.0 seçilmiş ve WSL2 "
+        "ortamında yalnızca işlemciyle çalıştırılmıştır. Bias Correction adımının yaklaşık 18 GB ara dosya yazması ve "
+        "bellek gereksinimi nedeniyle derlemeler sıralı yürütülmüş, bellek yetersizliğiyle yarıda kesilen derlemeler "
+        "yeniden başlatılmıştır.")
+
     # ---- 4 Bulgular
     b.baslik("4. Bulgular", 1)
     b.baslik("4.1. Eğitim Sonuçları", 2)
