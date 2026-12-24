@@ -580,16 +580,43 @@ def main():
 
     # ---- 6 Sonuç
     b.baslik("6. Sonuç", 1)
-    b.p(f"Bu çalışmada INT8 YOLO11n modelinin çelik yüzey hatalarını tespit etme başarısı gürültü, bulanıklık ve "
-        f"karanlık altında, bilgisayarda ve Raspberry Pi 5 üzerindeki Hailo-10H NPU'sunda altı koruma durumuyla "
-        f"incelenmiştir. Gauss gürültüsü en büyük tehdittir. Bozuk görüntülerle kalibrasyon bu kaybı azaltmamış, "
-        f"Hailo-10H'de bir tohumda temiz doğruluğu da düşürmüştür. Her görüntüye uygulanan medyan + CLAHE temiz görüntüye zarar "
-        f"verdiği için net etkisi olumsuzdur. Aynı medyan filtre yalnızca gürültü tahmin edildiğinde devreye "
-        f"sokulduğunda temiz doğruluk değişmemekte, bozuk kümelerin ortalaması {pct(gain5)} artmakta ve ek süre 1 ms'nin "
-        f"altında kalmaktadır. Hailo-10H, Pi 5 işlemcisine göre yaklaşık {t(tms[1] / tms[2], 1)} kat daha hızlı çalışarak "
-        f"{t(fps[2], 1)} FPS'ye ulaşmıştır. Sonraki adımlar olarak bulanıklık ve karanlık için de kapılı ön işleme "
-        f"tasarlanması, gerçek hat görüntüleriyle doğrulama yapılması ve son işlemenin NPU'ya taşınarak uçtan uca hızın "
-        f"artırılması önerilmektedir.")
+    kayip1 = (1 - h[1][1] / h[1][0]) * 100
+    b.p(f"Bu çalışmanın amacı, çelik yüzey hatalarını bulan küçük bir derin öğrenme modelinin düşük maliyetli bir kenar "
+        f"cihazında (Raspberry Pi 5'e takılı Hailo-10H yapay zekâ işlemcisi) kamera görüntüsü bozulduğunda ne kadar "
+        f"başarılı kaldığını ölçmek ve bu kaybı azaltmak için önerilen iki basit yöntemi sınamaktı. Bunun için YOLO11n "
+        f"modeli NEU-DET veri kümesinde üç kez eğitilmiş, kenar cihazın kullandığı 8 bitlik tamsayı (INT8) biçimine "
+        f"nicemlenmiş, test görüntülerine gürültü, bulanıklık ve karanlık eklenmiş ve model altı farklı durumda hem "
+        f"bilgisayarda hem de Hailo-10H üzerinde değerlendirilmiştir. Elde edilen sonuçlar dört başlıkta özetlenebilir.")
+    b.madde(f"**Nicemleme ve kenar donanımı başarılıdır.** Hailo-10H üzerinde çalışan INT8 model temiz görüntülerde "
+            f"mAP@50-95 = {t(h[1][0])} değerine ulaşmış, bilgisayardaki tam duyarlıklı (FP32) modelin "
+            f"{t(fp_clean)} değerine çok yakın kalmıştır. Model saniyede {t(fps[2], 1)} görüntü işlemiş, Pi 5 "
+            f"işlemcisindeki INT8 modelden {t(tms[1] / tms[2], 1)} kat, FP32 modelden {t(tms[0] / tms[2], 1)} kat hızlı "
+            f"çalışmıştır. Bu nedenle modelin bu düşük maliyetli cihaza taşınması doğruluğu belirgin biçimde düşürmeden hızı önemli ölçüde artırmıştır.")
+    b.madde(f"**Görüntü bozulmaları ciddi bir sorundur.** Hiçbir önlem alınmadığında bozuk görüntülerdeki ortalama "
+            f"başarı {t(h[1][1])} değerine inmiştir; bu, temiz görüntüdeki başarının yaklaşık {pct(100 - kayip1)} kadarıdır. "
+            f"En zararlı bozulma gürültüdür: güçlü gürültüde (σ = 0,18) model hataların neredeyse hiçbirini "
+            f"bulamamaktadır (mAP@50-95 = {t(nzh[1])}).")
+    b.madde(f"**Bozuk görüntülerle kalibrasyon işe yaramamıştır.** Nicemleme sırasında bozuk görüntülerin kullanılması "
+            f"bozuk kümelerde başarıyı artırmamış ({t(h[1][1])} yerine {t(h[3][1])}), Hailo-10H'de bir eğitim tohumunda "
+            f"temiz görüntüdeki başarıyı da düşürmüştür. Bu yöntemle ilgili hipotez (AS2) doğrulanmamıştır.")
+    b.madde(f"**Filtrenin ne zaman uygulandığı belirleyicidir.** Medyan filtre ve CLAHE her görüntüye uygulandığında "
+            f"gürültüde yardımcı olmuş, ancak temiz görüntüdeki başarıyı {t(h[1][0])} değerinden {t(h[2][0])} değerine "
+            f"düşürdüğü için toplamda zararlı olmuştur. Aynı medyan filtre yalnızca görüntüde gürültü ölçüldüğünde "
+            f"uygulandığında (kapılı medyan) temiz görüntüdeki başarı korunmuş, bozuk kümelerin ortalaması {t(h[1][1])} "
+            f"değerinden {t(h[5][1])} değerine ({pct(gain5)} artış) çıkmıştır. Gürültülü görüntülerde (σ = 0,08) F1 skoru "
+            f"{t(f1nz[1])} değerinden {t(f1nz[5])} değerine yükselmiş, ek işlem süresi 1 ms'nin altında kalmıştır.")
+    b.p("Bu sonuçlara göre çalışma, sorduğu sorulara açık yanıtlar vermiştir ve kısmen başarılıdır. Başarılı olan "
+        "taraf, modelin kenar cihazda gerçek zamana yakın hızda ve belirgin bir doğruluk kaybı olmadan çalışması ile kapılı medyan "
+        "yönteminin gürültü sorununu ek donanım ya da ikinci bir model gerektirmeden önemli ölçüde azaltmasıdır. Yetersiz "
+        "kalan taraf ise bulanıklık ve karanlık altında denenen hiçbir yöntemin kaybı geri kazandıramaması, güçlü "
+        "gürültüde başarının kapılı medyanla bile düşük kalması ve bozuk görüntülerle kalibrasyonun beklenen faydayı "
+        "vermemesidir.")
+    b.p("Uygulama açısından çıkarılabilecek sonuç şudur: Bir üretim hattında bu tür bir kenar cihazı kurulacaksa model "
+        "temiz görüntülerle nicemlenmeli, filtre her görüntüye değil yalnızca gürültü tespit edilen görüntülere "
+        "uygulanmalı ve sonuçlar mutlaka hedef donanım üzerinde doğrulanmalıdır. Nitekim bilgisayardaki benzetim, "
+        "Hailo-10H'de bir tohumda görülen kalibrasyon kaybını göstermemiştir. Sonraki adımlar olarak bulanıklık ve "
+        "karanlık için de kapılı ön işleme tasarlanması, yöntemin gerçek üretim hattı görüntüleriyle sınanması ve son "
+        "işlemenin de NPU'ya taşınarak uçtan uca hızın artırılması önerilmektedir.")
 
     b.kaynakca("Kaynaklar")
     out = b.kaydet(OUT / "UGB_Proje_Raporu.docx")
