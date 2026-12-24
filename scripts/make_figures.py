@@ -433,33 +433,42 @@ def fig_corruptions():
 
 def fig_flow():
     from matplotlib.patches import FancyBboxPatch
-    fig, ax = plt.subplots(figsize=(7.4, 3.3))
-    ax.set_xlim(0, 100); ax.set_ylim(-2, 46); ax.axis("off")
-    boxes = [
-        (1, 30, 17, 13, "NEU-DET\n1800 görüntü\n6 sınıf", "#BBBBBB"),
-        (21, 30, 17, 13, "Eğitim / doğr. / test\n1260 / 270 / 270\n(tohum 42)", "#BBBBBB"),
-        (41, 30, 17, 13, "YOLO11n eğitimi\n150 epoch\n3 tohum (RTX 4050)", OI[1]),
-        (61, 30, 17, 13, "ONNX, Detect başı\n6 ham çıkış\n(FP32)", OI[1]),
-        (81, 30, 18, 13, "INT8 kalibrasyon\ntemiz 1024 / karışık\n512 + 512", OI[0]),
-        (61, 10, 17, 13, "PC: ONNX Runtime\nstatik INT8 (QDQ)", OI[2]),
-        (81, 10, 18, 13, "Hailo DFC 5.1 → HEF\nPi 5 + Hailo-10H\n(HailoRT 5.1.1)", OI[2]),
-        (1, 10, 17, 13, "7 test kümesi\ntemiz, gürültü,\nbulanıklık, karanlık", "#BBBBBB"),
-        (21, 10, 17, 13, "Ön işleme\nyok / medyan+CLAHE\n/ kapılı medyan", OI[4]),
-        (41, 10, 17, 13, "Ortak çözme, NMS,\nmAP, P/R/F1, rPC,\nsüre", OI[5]),
-    ]
-    for x, y, w, h, t, c in boxes:
-        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.4", fc=c, ec="black", lw=0.8, alpha=0.25))
-        ax.text(x + w / 2, y + h / 2, t, ha="center", va="center", fontsize=7.2)
-    ar = dict(arrowstyle="-|>", lw=0.9, color="black")
-    for x0, y0, x1, y1 in ((18.8, 36.5, 20.2, 36.5), (38.8, 36.5, 40.2, 36.5), (58.8, 36.5, 60.2, 36.5), (78.8, 36.5, 80.2, 36.5),
-                           (69.5, 29.2, 69.5, 23.8), (90, 29.2, 90, 23.8), (18.8, 16.5, 20.2, 16.5), (38.8, 16.5, 40.2, 16.5),
-                           (60.2, 16.5, 58.8, 16.5)):
+    fig, ax = plt.subplots(figsize=(7.4, 5.0))
+    ax.set_xlim(0, 100); ax.set_ylim(3, 99); ax.axis("off")
+
+    def kutu(x0, x1, yc, h, baslik, alt, renk, ust=0.18, asagi=0.20):
+        ax.add_patch(FancyBboxPatch((x0, yc - h / 2), x1 - x0, h, boxstyle="round,pad=0.5", fc=renk, ec="black",
+                                    lw=0.8, alpha=0.25))
+        ax.text((x0 + x1) / 2, yc + h * ust, baslik, ha="center", va="center", fontsize=8.2, weight="bold")
+        ax.text((x0 + x1) / 2, yc - h * asagi, alt, ha="center", va="center", fontsize=7.2)
+
+    ar = dict(arrowstyle="-|>", lw=1.0, color="black", shrinkA=0, shrinkB=0)
+    def ok(x0, y0, x1, y1):
         ax.annotate("", (x1, y1), (x0, y0), arrowprops=ar)
-    ax.plot([90, 90, 49.5], [9.2, 6.0, 6.0], color="black", lw=0.9)
-    ax.annotate("", (49.5, 9.2), (49.5, 6.0), arrowprops=ar)
-    ax.text(50, 0.5, "Altı durum: 1 INT8 temel, 2 medyan + CLAHE, 3 bozuk kalibrasyon, 4 = 2 + 3, 5 kapılı medyan, 6 = 3 + 5",
-            ha="center", fontsize=7.5, style="italic")
-    fig.savefig(FIG / "Sekil_03_yontem_akisi.png"); plt.close(fig)
+    def cizgi(xs, ys):
+        ax.plot(xs, ys, color="black", lw=1.0)
+
+    H = 9.5
+    kutu(20, 80, 93, H, "1. Veri", "NEU-DET, 1800 görüntü, 6 sınıf; eğitim / doğrulama / test = 1260 / 270 / 270", "#BBBBBB")
+    ok(50, 88.2, 50, 84.0)
+    kutu(20, 80, 79, H, "2. Eğitim", "YOLO11n, 150 epoch, 3 tohum (RTX 4050); ONNX'e aktarım (FP32)", OI[1])
+    ok(50, 74.2, 50, 70.0)
+    kutu(20, 80, 65, H, "3. INT8 nicemleme", "kalibrasyon yalnız eğitim görüntüleriyle: temiz 1024 / karışık 512 + 512", OI[0])
+    cizgi([50, 50], [60.2, 57.0]); cizgi([26, 74], [57.0, 57.0])
+    ok(26, 57.0, 26, 53.8); ok(74, 57.0, 74, 53.8)
+    kutu(4, 48, 49, H, "4a. Bilgisayar (benzetim)", "ONNX Runtime statik INT8", OI[2])
+    kutu(52, 96, 49, H, "4b. Kenar cihaz", "Hailo DFC → HEF; Raspberry Pi 5 + Hailo-10H", OI[2])
+    cizgi([26, 26], [44.2, 41.0]); cizgi([74, 74], [44.2, 41.0]); cizgi([26, 74], [41.0, 41.0])
+    ok(50, 41.0, 50, 38.3)
+    kutu(30, 70, 33.5, H, "5. Test çıkarımı", "6 durum × 3 tohum × 7 test kümesi", OI[4])
+    kutu(1, 25, 33.5, 13, "Test kümeleri", "temiz + gürültü, bulanıklık,\nkaranlık (2 şiddet)", "#BBBBBB", ust=0.28, asagi=0.14)
+    kutu(75, 99, 33.5, 13, "Ön işleme", "yok / medyan + CLAHE /\nkapılı medyan", OI[4], ust=0.28, asagi=0.14)
+    ok(25.6, 33.5, 29.4, 33.5); ok(74.4, 33.5, 70.6, 33.5)
+    ok(50, 28.7, 50, 24.5)
+    kutu(26, 74, 19.5, H, "6. Ortak değerlendirme (aynı Python kodu)", "kutu çözme, NMS; mAP, P / R / F1, rPC, süre", OI[5])
+    ax.text(50, 7.5, "Durumlar: 1 INT8 temel, 2 medyan + CLAHE, 3 bozuk (karışık) kalibrasyon, 4 = 2 + 3,\n"
+            "5 kapılı medyan, 6 = 3 + 5", ha="center", va="center", fontsize=7.5, style="italic")
+    fig.savefig(FIG / "Sekil_03_yontem_akisi.png", bbox_inches="tight", pad_inches=0.05); plt.close(fig)
 
 
 def copies():
