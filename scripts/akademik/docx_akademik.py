@@ -189,11 +189,21 @@ class Belge:
                 for pp in c.paragraphs:
                     f = pp.paragraph_format
                     f.space_after = Pt(1); f.space_before = Pt(1); f.line_spacing = 1.0; f.first_line_indent = Cm(0)
-                    f.keep_with_next = ri < son
+                    # Uzun tablolar sayfalar arasında bölünebilir (başlık satırı tekrarlanır);
+                    # kısa tablolar tek parça tutulur.
+                    f.keep_with_next = ri < son if son <= 15 else ri < 3
                     pp.alignment = SOL if ci in sola else ORTA
                     for rn in pp.runs:
                         rn.font.size = Pt(10); rn.font.name = YAZI
                         rn.bold = ri == 0 or bool(vurgu and (ri - 1) in vurgu)
+        if son > 15:
+            from docx.oxml import OxmlElement
+            from docx.oxml.ns import qn
+            for ri, row in enumerate(t.rows):
+                trpr = row._tr.get_or_add_trPr()
+                cs = OxmlElement("w:cantSplit"); trpr.append(cs)
+                if ri == 0:
+                    th = OxmlElement("w:tblHeader"); trpr.append(th)
         if genislik:
             for row in t.rows:
                 for c, w in zip(row.cells, genislik):

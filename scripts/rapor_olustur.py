@@ -480,6 +480,7 @@ def main():
     csv_tablo(b, "Tablo_08_kesinlik_duyarlilik_F1.csv",
               "Kesinlik, duyarlılık, F1 ve tespit doğruluğu (güven ≥ 0,25, IoU ≥ 0,5; ortalama ± standart sapma)",
               sutunlar=["Platform", "Durum", "Küme", "Kesinlik", "Duyarlılık", "F1", "Tespit doğruluğu TP/(TP+FP+FN)"],
+              genislik=[1.9, 3.3, 1.7, 2.2, 2.2, 2.0, 2.7],
               not_="Tespit doğruluğu TN içermez; açıklama için bkz. Bölüm 3.7.")
     b.sekil(F / "Sekil_09_Hailo10H_kesinlik_duyarlilik_F1.png",
             "Hailo-10H üzerinde altı durumun kesinlik, duyarlılık ve F1 değerleri: (a) temiz test, (b) bozuk kümelerin ortalaması.", 16)
