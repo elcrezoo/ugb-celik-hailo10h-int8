@@ -127,6 +127,8 @@ KAYNAK = {
     "zhang": 'F. Zhang and W. Shang, "Scenario-balanced calibration for post-training quantization of edge perception models," SSRN preprint, 2026, doi: 10.2139/ssrn.7685639.',
     "bondarenko": 'V. Bondarenko, T. Yermolenko, A. Grabarchuk, and E. Moroz, "Testing methodology for a computer vision system for glass container quality control on a robotic conveyor," in __Interactive Collaborative Robotics (ICR)__, ser. Lecture Notes in Computer Science, vol. 16791. Cham, Switzerland: Springer, 2026, pp. 86–98, doi: 10.1007/978-3-032-34384-0_7.',
     "ruangsang": 'W. Ruangsang and S. Aramvith, "INT8-quantization robustness for edge-FPGA license-plate recognition: A two-stage Thai ANPR system on the AMD Kria KV260," __IEEE Access__, vol. 14, pp. 176751–176774, 2026, doi: 10.1109/ACCESS.2026.3749451.',
+    "sapkota": 'R. Sapkota, R. H. Cheppally, A. Sharda, and M. Karkee, "YOLO26: Key architectural enhancements and performance benchmarking for real-time object detection," arXiv:2509.25164, 2025.',
+    "hailomz": 'Hailo Technologies Ltd., "Hailo Model Zoo: Hailo-10H object detection models," ver. 5.1.0 and 5.3.0, 2026. [Online]. Available: https://github.com/hailo-ai/hailo_model_zoo (erişim: Aralık 2026)',
     "zou": 'X. Zou, Y. Yao, J. Chen, C. Xu, and T. Liu, "Computer vision-based steel surface defect detection: A survey," __Sensors__, vol. 26, no. 21, Art. no. 6705, 2026, doi: 10.3390/s26216705.',
 }
 
@@ -320,13 +322,23 @@ def main():
         f"eğitimde doğrulama mAP@50-95 değeri en yüksek epoch'un ağırlıkları seçilmiştir. Eğitim ayarları ve "
         f"deneyde kullanılan bütün donanım (bilgisayar, Hailo derleme ortamı, Raspberry Pi 5 ve Hailo-10H) Tablo 2'de verilmiştir. Eğitim, öneride belirtilen Colab yerine aynı kodla yerel bir NVIDIA RTX 4050 dizüstü GPU'sunda "
         f"yapılmıştır.")
+    b.p(f"Çalışma sırasında Ultralytics'in daha yeni bir modeli olan YOLO26 da bulunmaktadır. Eylül 2025'te duyurulan "
+        f"bu model, örtüşen kutuları eleyen NMS adımını ve DFL kutu dağılımını kaldırarak tahminleri doğrudan "
+        f"üretmektedir {c('sapkota')}. Buna karşın YOLO11n üç nedenle seçilmiştir. Birincisi, kenar cihazdaki HailoRT "
+        f"5.1.1 ile birlikte kullanılan Dataflow Compiler 5.1 sürümünün Hailo-10H model havuzunda YOLO11n hazır bir "
+        f"yapılandırmayla yer almaktadır; YOLO26 bu havuza ancak 5.3 sürümünde eklenmiştir {c('hailomz')}. İkincisi, "
+        f"bu çalışmada model Detect katmanının ham çıkışlarında kesilmekte, kutu çözme ve NMS iki platformda da aynı "
+        f"Python koduyla yapılmaktadır (Bölüm 3.4). NMS içermeyen bir model farklı bir son işleme gerektireceğinden bu "
+        f"ortak düzen değişirdi. Üçüncüsü, NEU-DET üzerinde nicemlenmiş YOLO11 modellerini kenar cihazlarda inceleyen "
+        f"yakın çalışmalar bulunmaktadır {c('wang', 'akhmedov')}; aynı model ailesi sonuçların bu çalışmalarla "
+        f"karşılaştırılmasını kolaylaştırmaktadır.")
     csv_tablo(b, "Tablo_02_egitim_ayarlari.csv", "Eğitim ayarları ve kullanılan donanım", genislik=[5, 11])
     b.baslik("3.4. INT8 Nicemleme ve Hailo-10H Derlemesi", 2)
     b.p(f"Eğitilen model, Detect katmanının altı ham evrişim çıkışında (üç ölçek için kutu dağılımı ve sınıf skoru) "
         f"kesilerek ONNX biçimine aktarılmıştır. Bu kesim Hailo derleyicisinin işlediği grafikle aynıdır ve kutu çözme, "
         f"NMS ve ölçüt hesaplarının tüm modellerde aynı kodla yapılmasını sağlar. İki kalibrasyon kümesi kullanılmıştır: "
         f"eğitim kümesinden 1024 temiz görüntü (temiz kalibrasyon) ve 512 temiz ile 512 bozuk eğitim görüntüsü (karışık "
-        f"kalibrasyon). Bozuk kalibrasyon görüntüleri test kümesindeki her görüntü için altı bozulmadan biri eşit olasılıkla rastgele seçilerek üretilmiştir.")
+        f"kalibrasyon). Bozuk kalibrasyon görüntüleri her görüntü için test kümesinde kullanılan altı bozulmadan biri eşit olasılıkla rastgele seçilerek üretilmiştir.")
     b.p(f"Bilgisayarda ONNX Runtime {c('ort')} statik nicemlemesi (QDQ, kanal başına INT8 ağırlık, UINT8 aktivasyon, "
         f"MinMax kalibrasyon) kullanılmıştır. Kenar cihaz için Hailo Dataflow Compiler 5.1.0 {c('hailo')} ile optimizasyon "
         f"düzeyi 1, sıkıştırma düzeyi 0 ve aynı kalibrasyon kümeleri kullanılarak her tohum ve kalibrasyon türü için ayrı "
@@ -567,6 +579,8 @@ def main():
         "gerektirmediği için kenar cihazlarda doğrudan kullanılabilir. Çalışmanın sorusu böylece \"filtre mi, kalibrasyon "
         "mu?\" yerine \"filtre ne zaman?\" biçimine dönüşmektedir.")
     b.baslik("5.3. Sınırlılıklar", 2)
+    b.madde("Deneyler yalnızca YOLO11n ile yapılmıştır; YOLO26 gibi daha yeni mimarilerle tekrar edilmemiştir. NMS "
+            "içermeyen bu mimarilerin nicemleme ve bozulmalar karşısındaki davranışı farklı olabilir.")
     b.madde("Bozulmalar yapay olarak eklenmiştir; gerçek kamera gürültüsü Gauss dağılımına tam uymayabilir.")
     b.madde("Kapılı ön işleme yalnızca gürültüye yanıt vermektedir; bulanıklık ve karanlık için ayrı bir kapı "
             "tasarlanmamıştır ve bu bozulmalarda kazanç yoktur.")
