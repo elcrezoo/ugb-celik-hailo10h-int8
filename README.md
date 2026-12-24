@@ -3,21 +3,19 @@
 Uygulamalı Bilgisayarlı Görme dönem projesi — Enes BOZKURT, Karabük Üniversitesi.
 
 > **Durum (Aralık 2026):** Tüm deneyler tamamlandı. Bilgisayar (FP32 ve ONNX Runtime INT8) ve
-> Raspberry Pi 5 + Hailo-10H (6 HEF, 3 tohum) sonuçları `results/` altında; raporlar `rapor/` altında.
+> Raspberry Pi 5 + Hailo-10H (6 HEF, 3 tohum) sonuçları `results/` altında.
 
 ## Teslim dosyaları
 
 | Dosya / klasör | İçerik |
 |---|---|
-| `rapor/UGB_Proje_Raporu.docx` / `.pdf` | Ana akademik rapor (30 sayfa) |
-| `rapor/UGB_Sunum_Anlatim_Raporu.docx` / `.pdf` | Yüz yüze sunum için aşama aşama anlatım, şekil okuma rehberi, olası sorular |
-| `sekiller_ve_tablolar/` | Rapordaki tüm şekiller (`Sekil_NN_*.png`) ve tablolar (`Tablo_NN_*.csv`, `Tum_Tablolar.xlsx`) |
+| `sekiller_ve_tablolar/` | Tüm şekiller (`Sekil_NN_*.png`) ve tablolar (`Tablo_NN_*.csv`, `Tum_Tablolar.xlsx`) |
 | `dogrulama_paketi/` | Eğitim/test ayrımını ve test sonuçlarını yeniden üreten paket (veri, model, kod, beklenen sonuçlar); bkz. `NASIL_CALISTIRILIR.md` |
 | `bildiri_taslak.md` | Kısa bildiri taslağı |
 | `hef/` | Hailo-10H derlemeleri (`yolo11n_s{0,1,2}_{clean,mixed}.hef`) |
 
-Raporların yeniden üretimi: `scripts/make_figures.py`, `scripts/rapor_olustur.py`, `scripts/sunum_raporu.py`
-(sayılar `results/*.csv` dosyalarından okunur), doğrulama paketi: `scripts/build_package.py`.
+Şekil ve tabloların yeniden üretimi: `scripts/make_figures.py` (sayılar `results/*.csv` dosyalarından okunur),
+doğrulama paketi: `scripts/build_package.py`.
 
 ## Klasör yapısı
 
