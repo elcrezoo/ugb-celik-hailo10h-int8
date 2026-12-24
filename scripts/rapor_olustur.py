@@ -317,16 +317,16 @@ def main():
     b.baslik("3.3. Model ve Eğitim", 2)
     b.p(f"YOLO11n modeli {c('yolo11')} COCO ön eğitimli ağırlıklardan başlatılarak Ultralytics 8.4.249 {c('ultra')} ile "
         f"150 epoch eğitilmiştir. Tohum etkisini görebilmek için eğitim 0, 1 ve 2 tohumlarıyla üç kez tekrarlanmış; her "
-        f"eğitimde doğrulama mAP@50-95 değeri en yüksek epoch'un ağırlıkları seçilmiştir. Eğitim ayarları Tablo 2'de "
-        f"verilmiştir. Eğitim, öneride belirtilen Colab yerine aynı kodla yerel bir NVIDIA RTX 4050 dizüstü GPU'sunda "
+        f"eğitimde doğrulama mAP@50-95 değeri en yüksek epoch'un ağırlıkları seçilmiştir. Eğitim ayarları ve "
+        f"deneyde kullanılan bütün donanım (bilgisayar, Hailo derleme ortamı, Raspberry Pi 5 ve Hailo-10H) Tablo 2'de verilmiştir. Eğitim, öneride belirtilen Colab yerine aynı kodla yerel bir NVIDIA RTX 4050 dizüstü GPU'sunda "
         f"yapılmıştır.")
-    csv_tablo(b, "Tablo_02_egitim_ayarlari.csv", "Eğitim ayarları", genislik=[5, 11])
+    csv_tablo(b, "Tablo_02_egitim_ayarlari.csv", "Eğitim ayarları ve kullanılan donanım", genislik=[5, 11])
     b.baslik("3.4. INT8 Nicemleme ve Hailo-10H Derlemesi", 2)
     b.p(f"Eğitilen model, Detect katmanının altı ham evrişim çıkışında (üç ölçek için kutu dağılımı ve sınıf skoru) "
         f"kesilerek ONNX biçimine aktarılmıştır. Bu kesim Hailo derleyicisinin işlediği grafikle aynıdır ve kutu çözme, "
         f"NMS ve ölçüt hesaplarının tüm modellerde aynı kodla yapılmasını sağlar. İki kalibrasyon kümesi kullanılmıştır: "
         f"eğitim kümesinden 1024 temiz görüntü (temiz kalibrasyon) ve 512 temiz ile 512 bozuk eğitim görüntüsü (karışık "
-        f"kalibrasyon). Bozuk kalibrasyon görüntüleri test kümesindeki altı bozulmadan eşit sayıda üretilmiştir.")
+        f"kalibrasyon). Bozuk kalibrasyon görüntüleri test kümesindeki her görüntü için altı bozulmadan biri eşit olasılıkla rastgele seçilerek üretilmiştir.")
     b.p(f"Bilgisayarda ONNX Runtime {c('ort')} statik nicemlemesi (QDQ, kanal başına INT8 ağırlık, UINT8 aktivasyon, "
         f"MinMax kalibrasyon) kullanılmıştır. Kenar cihaz için Hailo Dataflow Compiler 5.1.0 {c('hailo')} ile optimizasyon "
         f"düzeyi 1, sıkıştırma düzeyi 0 ve aynı kalibrasyon kümeleri kullanılarak her tohum ve kalibrasyon türü için ayrı "

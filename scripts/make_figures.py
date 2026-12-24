@@ -144,7 +144,11 @@ def fig_training():
           ("Ağırlık azaltma", args["weight_decay"].replace(".", ",")), ("Isınma", f"{args['warmup_epochs'].replace('.', ',')} epoch"),
           ("Veri artırma", "mozaik (son 10 epoch kapalı), yatay çevirme 0,5, ölçek 0,5, öteleme 0,1, HSV"),
           ("Karışık duyarlık (AMP)", "açık"), ("Tohumlar", "0, 1, 2 (deterministik mod)"),
-          ("Donanım", "NVIDIA RTX 4050 Laptop GPU, Ultralytics 8.4.249, PyTorch 2.11")]
+          ("Eğitim donanımı (PC)", "Intel Core i7-13650HX, NVIDIA RTX 4050 Laptop GPU; Ultralytics 8.4.249, PyTorch 2.11"),
+          ("Benzetim (PC)", "ONNX Runtime 1.26.0, statik INT8 (QDQ), aynı bilgisayarda"),
+          ("Hailo derlemesi", "Hailo Dataflow Compiler 5.1.0, WSL2 Ubuntu 22.04, yalnız işlemci"),
+          ("Kenar test donanımı", "Raspberry Pi 5 (8 GB) + Raspberry Pi AI HAT+ 2 (Hailo-10H NPU), HailoRT 5.1.1"),
+          ("Kenar işlemci referansı", "Raspberry Pi 5 işlemcisi (Cortex-A76), ONNX Runtime 1.32.0, FP32 ve INT8")]
     save_table("Tablo_02_egitim_ayarlari", pd.DataFrame(hp, columns=["Ayar", "Değer"]))
 
 
