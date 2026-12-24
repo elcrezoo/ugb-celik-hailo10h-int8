@@ -164,7 +164,7 @@ def main():
     b.icindekiler_sayfasi()
     b.govde_baslat()
     b.baslik("Öz", 1)
-    b.p(f"Kenar yapay zekâ çipleri derin öğrenme modellerini 32 bitlik ondalıklı sayılardan 8 bitlik tamsayılara (INT8) indirgeyerek, yani nicemleyerek (quantization) çalıştırır. "
+    b.p(f"Kenar yapay zekâ çipleri derin öğrenme modellerini 32 bitlik ondalıklı sayılardan 8 bitlik tamsayılara (INT8) indirgeyerek çalıştırır; bu işleme nicemleme (quantization) denir. "
         f"Nicemlenmiş bir tespit modelinin gürültülü, bulanık veya karanlık görüntülerde nasıl davrandığı endüstriyel "
         f"denetim görevlerinde yeterince incelenmemiştir. Bu çalışmada NEU-DET çelik yüzey hata veri kümesinde üç farklı "
         f"tohumla eğitilen YOLO11n modeli INT8'e nicemlenmiş, Raspberry Pi 5'e takılı Hailo-10H sinir ağı işlemcisinde "
