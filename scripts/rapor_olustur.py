@@ -124,6 +124,9 @@ KAYNAK = {
     "na": 'T. Na, M. Lee, B. A. Mudassar, P. Saha, J. H. Ko, and S. Mukhopadhyay, "Mixture of pre-processing experts model for noise robust deep learning on resource constrained platforms," in __Proc. Int. Joint Conf. Neural Netw. (IJCNN)__, 2019, doi: 10.1109/IJCNN.2019.8851932.',
     "wang": 'Z. Wang, T. Ding, S. Liang, H. Cui, and X. Gao, "Workpiece surface defect detection based on YOLOv11 and edge computing," __PLoS One__, vol. 20, no. 7, Art. no. e0327546, 2025, doi: 10.1371/journal.pone.0327546.',
     "akhmedov": 'F. Akhmedov __et al.__, "Accuracy–efficiency trade-offs in embedded steel-surface defect detection," __J. Imaging__, vol. 12, no. 12, Art. no. 613, 2026, doi: 10.3390/jimaging12120613.',
+    "zhang": 'F. Zhang and W. Shang, "Scenario-balanced calibration for post-training quantization of edge perception models," SSRN preprint, 2026, doi: 10.2139/ssrn.7685639.',
+    "bondarenko": 'V. Bondarenko, T. Yermolenko, A. Grabarchuk, and E. Moroz, "Testing methodology for a computer vision system for glass container quality control on a robotic conveyor," in __Interactive Collaborative Robotics (ICR)__, ser. Lecture Notes in Computer Science, vol. 16791. Cham, Switzerland: Springer, 2026, pp. 86–98, doi: 10.1007/978-3-032-34384-0_7.',
+    "ruangsang": 'W. Ruangsang and S. Aramvith, "INT8-quantization robustness for edge-FPGA license-plate recognition: A two-stage Thai ANPR system on the AMD Kria KV260," __IEEE Access__, vol. 14, pp. 176751–176774, 2026, doi: 10.1109/ACCESS.2026.3749451.',
     "zou": 'X. Zou, Y. Yao, J. Chen, C. Xu, and T. Liu, "Computer vision-based steel surface defect detection: A survey," __Sensors__, vol. 26, no. 21, Art. no. 6705, 2026, doi: 10.3390/s26216705.',
 }
 
@@ -266,12 +269,18 @@ def main():
         f"çalıştırmış ve bir Jetson cihazında kazanç elde etmiştir {c('choi')}. Bu yaklaşım ikinci bir derin ağ "
         f"gerektirdiği için hesaplama yükünü artırmaktadır. Na ve arkadaşları, kısıtlı donanımlar için girdinin bozulma "
         f"türünü öğrenilen bir kapı ağıyla tanıyıp uygun ön işleme birimine yönlendiren bir yapı önermiştir {c('na')}. "
-        f"Lee ve Sohn ise Raspberry Pi 5 ve Hailo-8L üzerinde, Immerkær gürültü tahminine dayalı seçmeli klasik ön "
-        f"işlemeyi bitki yaprağı sınıflandırmasında sabit ön işlemeyle karşılaştırmıştır {c('lee')}.")
+        f"Lee ve Sohn ise Raspberry Pi 5 ve Hailo-8L üzerinde, aralarında Immerkær gürültü tahmininin de bulunduğu dört "
+        f"basit görüntü ölçüsünü değerlendiren seçmeli klasik ön işlemeyi bitki yaprağı sınıflandırmasında sabit ön "
+        f"işlemeyle karşılaştırmıştır {c('lee')}. Bondarenko ve arkadaşları, cam kaplarda kusur tespitini Raspberry Pi 5 "
+        f"ve Hailo-8L üzerinde hareket bulanıklığı ve aydınlatma değişimi altında sınamıştır {c('bondarenko')}. "
+        f"Kalibrasyon tarafında Zhang ve Shang, normal ve bozuk sahneleri dengeleyen bir kalibrasyon kümesinin "
+        f"YOLOv8n'de ortalama INT8 kaybını 1,52 mAP puanından 1,02 puana indirdiğini bildirmiştir; bu çalışma hakem "
+        f"değerlendirmesinden geçmemiş bir ön baskıdır {c('zhang')}.")
     b.baslik("2.4. Çalışmanın Konumu", 2)
     b.p(f"Bozulma ve kalibrasyon üzerine yapılan çalışmalar genel veri kümeleri ve masaüstü hızlandırıcılarıyla "
-        f"sınırlıdır {c('karimov')} ya da gürültü giderme için ek bir ağ kullanmaktadır {c('choi')}. NEU-DET'i bir kenar "
-        f"NPU'sunda çalıştıran çalışmada {c('wang')} bozulma testi yoktur; Hailo üzerinde seçmeli klasik ön işlemeyi "
+        f"sınırlıdır {c('karimov', 'zhang')} ya da gürültü giderme için ek bir ağ kullanmaktadır {c('choi')}. NEU-DET'i bir kenar "
+        f"NPU'sunda çalıştıran çalışmada {c('wang')} bozulma testi yoktur. Hailo-8L üzerinde endüstriyel kusur tespitini "
+        f"bozulma altında sınayan çalışma {c('bondarenko')} kalibrasyonu ve klasik ön işlemeyi karşılaştırmamakta; Hailo üzerinde seçmeli klasik ön işlemeyi "
         f"inceleyen çalışma {c('lee')} ise bir sınıflandırma görevini ele almakta ve kalibrasyonla karşılaştırma "
         f"yapmamaktadır. Bu çalışma; endüstriyel bir nesne tespiti görevinde, Hailo-10H NPU'su üzerinde, klasik "
         f"filtreleri bozuk görüntülerle kalibrasyonla aynı protokol içinde karşılaştırmaktadır.")
@@ -325,7 +334,7 @@ def main():
     b.p(f"**Sabit ön işleme.** Her görüntüye önce 3 × 3 medyan filtre {c('huang')}, ardından CLAHE {c('pizer', 'zuiderveld')} "
         f"(kırpma sınırı 1,0, 8 × 8 karo) uygulanır. Ayarlar doğrulama kümesinde 21 aday arasından seçilmiştir.")
     b.p(f"**Kapılı ön işleme.** Görüntünün gürültü standart sapması Immerkær yöntemiyle {c('immerkaer')} tahmin edilir "
-        f"(σ̂); aynı tahmin, seçmeli ön işleme için Lee ve Sohn tarafından da kullanılmıştır {c('lee')}. Bu yöntem görüntüyü 3 × 3 bir Laplace farkı çekirdeğiyle evriştirip mutlak değerlerin ortalamasından σ̂'yi "
+        f"(σ̂); aynı tahmin, Lee ve Sohn tarafından da seçmeli ön işlemede aday ölçülerden biri olarak kullanılmıştır {c('lee')}. Bu yöntem görüntüyü 3 × 3 bir Laplace farkı çekirdeğiyle evriştirip mutlak değerlerin ortalamasından σ̂'yi "
         f"tek geçişte hesaplar. σ̂ > 0,06 ise 5 × 5 medyan filtre uygulanır, aksi halde görüntüye dokunulmaz. Doğrulama "
         f"kümesinde temiz görüntülerin %95'inin σ̂ değeri 0,034'ün altında, σ = 0,08 gürültülü görüntülerin %95'inin "
         f"σ̂ değeri 0,072'nin üzerindedir; eşik bu iki dağılımın arasından seçilmiştir. Şekil 4'te iki ön işlemenin temiz "
@@ -535,10 +544,14 @@ def main():
     b.baslik("5.1. Kalibrasyonun Sınırlı Etkisi", 2)
     b.p(f"Bozuk görüntülerle kalibrasyonun fayda sağlamaması, Karimov ve arkadaşlarının COCO üzerinde TensorRT ile "
         f"elde ettiği bulguyla {c('karimov')} uyumludur. Bu çalışmada aynı sonuç farklı bir veri kümesinde ve farklı bir "
-        f"derleyicide de gözlenmiştir. Kalibrasyon yalnızca aktivasyonların ölçek katsayılarını belirler; gürültünün "
+        f"derleyicide de gözlenmiştir. Buna karşılık Zhang ve Shang, kalibrasyon görüntüleri bozulma türlerine göre "
+        f"dengelendiğinde küçük bir kazanç bildirmiştir {c('zhang')}. Bu çalışmada bozuk kalibrasyon görüntüleri altı "
+        f"bozulmadan rastgele seçilmiş, ayrı bir dengeleme ya da seçim adımı kullanılmamıştır; fark bundan "
+        f"kaynaklanabilir. Kalibrasyon yalnızca aktivasyonların ölçek katsayılarını belirler; gürültünün "
         f"bozduğu öznitelikleri düzeltemez. Hailo-10H'de karışık kalibrasyonun bir tohumda temiz doğruluğu belirgin biçimde "
         f"düşürmesinin bir olası açıklaması, derleyicinin ölçekleri kalibrasyon kümesindeki uç değerlere göre seçmesidir; "
-        f"bu çalışmada bu neden ayrıca doğrulanmamıştır. "
+        f"bu çalışmada bu neden ayrıca doğrulanmamıştır. Ruangsang ve Aramvith de FPGA üzerinde, en küçük-en büyük "
+        f"değer kalibrasyonuyla nicemlenen INT8 dedektörün on eğitim tohumundan birinde çöktüğünü göstermiştir {c('ruangsang')}. "
         f"Bilgisayardaki ONNX Runtime benzetimi aynı tohumda bu etkiyi göstermemiştir; dolayısıyla INT8 kararlarının yalnızca bilgisayarda "
         f"benzetimle verilmesi hedef donanımdaki davranışı yansıtmayabilir.")
     b.baslik("5.2. Klasik Filtre Ne Zaman Kullanılmalı?", 2)
