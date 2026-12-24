@@ -287,9 +287,12 @@ def main():
 
     # ---- 3 Yöntem
     b.baslik("3. Materyal ve Yöntem", 1)
-    b.p("Çalışmanın genel akışı Şekil 3'te verilmiştir. Model bilgisayarda eğitilmiş, ONNX biçimine aktarılmış ve "
-        "iki yoldan INT8'e nicemlenmiştir: bilgisayarda ONNX Runtime ile ve Hailo Dataflow Compiler ile Hailo-10H için. "
-        "İki platformda da kutu çözme, NMS ve ölçüt hesapları aynı Python koduyla yapılmıştır.")
+    b.p("Çalışmanın genel akışı Şekil 3'te verilmiştir. YOLO11n modeli bilgisayarda eğitildikten sonra ONNX biçimine "
+        "aktarılmıştır. Aynı ONNX modeli iki ayrı araçla INT8'e nicemlenmiştir. Birincisi, Hailo-10H davranışını "
+        "bilgisayarda önceden kestirmek için kullanılan ONNX Runtime statik nicemlemesidir. İkincisi, modeli Hailo-10H "
+        "üzerinde çalışacak HEF dosyasına dönüştüren Hailo Dataflow Compiler'dır. Her iki platformda kutu çözme, "
+        "örtüşen kutuların elenmesi (NMS) ve ölçüt hesapları aynı Python koduyla yapılmıştır; böylece iki platform "
+        "arasındaki fark yalnızca nicemlemeden ve donanımdan kaynaklanmaktadır.")
     b.baslik("3.1. Veri Kümesi ve Eğitim/Test Ayrımı", 2)
     b.p(f"NEU-DET {c('neu')} her sınıftan 300 olmak üzere 1800 gri düzey görüntü (200 × 200 piksel) ve 4189 etiketli "
         f"kutu içerir. Görüntüler sınıf dengesi korunarak her sınıftan 210 eğitim, 45 doğrulama ve 45 test görüntüsü "
