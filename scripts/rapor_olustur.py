@@ -164,7 +164,7 @@ def main():
     b.icindekiler_sayfasi()
     b.govde_baslat()
     b.baslik("Öz", 1)
-    b.p(f"Kenar yapay zekâ çipleri derin öğrenme modellerini 8 bitlik tamsayılara (INT8) nicemleyerek çalıştırır. "
+    b.p(f"Kenar yapay zekâ çipleri derin öğrenme modellerini 32 bitlik ondalıklı sayılardan 8 bitlik tamsayılara (INT8) indirgeyerek, yani nicemleyerek (quantization) çalıştırır. "
         f"Nicemlenmiş bir tespit modelinin gürültülü, bulanık veya karanlık görüntülerde nasıl davrandığı endüstriyel "
         f"denetim görevlerinde yeterince incelenmemiştir. Bu çalışmada NEU-DET çelik yüzey hata veri kümesinde üç farklı "
         f"tohumla eğitilen YOLO11n modeli INT8'e nicemlenmiş, Raspberry Pi 5'e takılı Hailo-10H sinir ağı işlemcisinde "
@@ -208,7 +208,9 @@ def main():
         f"çalışabildiği için çelik yüzey denetiminde sık tercih edilmektedir {c('zou')}; bu çalışmada YOLO11 ailesinin en "
         f"küçük modeli olan YOLO11n {c('yolo11', 'ultra')} kullanılmıştır.")
     b.p(f"Modelin hattın yanında, düşük maliyetli ve düşük güçlü bir kenar cihazında çalışması için ağırlıkların ve "
-        f"ara çıkışların 8 bitlik tamsayılara indirgenmesi gerekir {c('jacob', 'krish', 'nagel')}. Nicemleme temiz "
+        f"ara çıkışların 32 bitlik ondalıklı sayılardan (FP32) 8 bitlik tamsayılara (INT8) indirgenmesi gerekir. "
+        f"Bu işleme nicemleme (quantization) denir {c('jacob', 'krish', 'nagel')}; model yaklaşık dört kat küçülür ve "
+        f"tamsayı aritmetiğiyle çalışan NPU'larda çalıştırılabilir hale gelir. Nicemleme temiz "
         f"görüntülerde genellikle küçük bir doğruluk kaybıyla sonuçlanır. Bununla birlikte, nicemlenmiş modellerin doğal "
         f"bozulmalara karşı daha kırılgan olabileceği sınıflandırmada {c('robustmq')} ve genel nesne tespitinde, "
         f"özellikle gürültü altında {c('karimov')} gösterilmiştir. Karimov ve arkadaşları, bozuk görüntülerle yapılan kalibrasyonun çoğu durumda "
