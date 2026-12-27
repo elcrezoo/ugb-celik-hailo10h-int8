@@ -524,9 +524,10 @@ def main():
     b.p("Sınıf bazında AP değerleri Tablo 11'de verilmiştir. Gürültüden en çok etkilenen sınıflar çizik, kalıntı ve "
         "hadde tufalıdır; çatlak ağı sınıfının AP değeri temiz görüntüde de düşüktür. Önerideki \"en çok çatlak ağı ve "
         "oyuk yüzey etkilenir\" beklentisi yalnızca kısmen doğrulanmıştır. Kapılı medyan en büyük geri kazanımı çizik "
-        "ve kalıntı sınıflarında sağlamaktadır.")
-    csv_tablo(b, "Tablo_09_sinif_bazinda_AP.csv", "Sınıf bazında AP@50-95 (temiz, σ = 0,08 ve σ = 0,18 gürültü)",
-              filtre=lambda d: d[d["Küme"] != "Gürültü σ=0,18"])
+        "ve kalıntı sınıflarında sağlamaktadır. σ = 0,18 gürültüde temel modelin AP değerleri bütün sınıflarda "
+        "0,03'ün altına inmektedir; kapılı medyan bu kümede leke sınıfında 0,027'den 0,357'ye, çizik sınıfında "
+        "0,000'dan 0,173'e çıkmaktadır.")
+    csv_tablo(b, "Tablo_09_sinif_bazinda_AP.csv", "Sınıf bazında AP@50-95 (temiz, σ = 0,08 ve σ = 0,18 gürültü)")
     b.baslik("4.9. Süre Ölçümleri", 2)
     b.p(f"Görüntü başına süreler Tablo 12 ve Şekil 13'te verilmiştir. Pi 5 işlemcisinde FP32 model {t(tms[0], 1)} ms "
         f"({t(fps[0], 1)} FPS), INT8 model {t(tms[1], 1)} ms ({t(fps[1], 1)} FPS) sürmektedir. Hailo-10H ile uçtan uca süre "

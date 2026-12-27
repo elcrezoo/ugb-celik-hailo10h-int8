@@ -74,6 +74,11 @@ def _kenar(hucre, **taraflar):
         b.append(e)
 
 
+
+def tr_buyuk(s):
+    """Türkçe büyük harf: i -> İ, ı -> I (str.upper() i harfini I yapar)."""
+    return s.replace("i", "İ").replace("ı", "I").upper()
+
 class Belge:
     def __init__(self, kaynaklar=None, boyut=12, aralik=1.5, kenar_cm=2.5):
         self.d = Document(); self.kaynaklar = kaynaklar or {}; self.sira = []
@@ -229,8 +234,8 @@ class Belge:
         """Tek sayfalık kurumsal kapak. tarih yalnız 'Ay Yıl' olmalı (ör. 'Aralık 2026')."""
         for s in ["T.C.", "KARABÜK ÜNİVERSİTESİ", enstitu, abd]:
             self.ortala(s, 12, True)
-        self.bos(4); self.ortala(baslik.upper(), 14, True, sonra=18); self.bos(1)
-        self.ortala(f"{ders.upper()} DERSİ", 12, True); self.ortala(rapor_turu.upper(), 12, True)
+        self.bos(4); self.ortala(tr_buyuk(baslik), 14, True, sonra=18); self.bos(1)
+        self.ortala(f"{tr_buyuk(ders)} DERSİ", 12, True); self.ortala(tr_buyuk(rapor_turu), 12, True)
         self.bos(4)
         self.ortala("Hazırlayan", 12, True); self.ortala(yazar); self.ortala(f"Öğrenci No: {no}", sonra=12)
         self.ortala("Ders Sorumlusu", 12, True); self.ortala(sorumlu)
