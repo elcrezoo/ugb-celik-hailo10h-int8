@@ -614,12 +614,14 @@ def main():
     b.madde(f"**Bozuk görüntülerle kalibrasyon işe yaramamıştır.** Nicemleme sırasında bozuk görüntülerin kullanılması "
             f"bozuk kümelerde başarıyı artırmamış ({t(h[1][1])} yerine {t(h[3][1])}), Hailo-10H'de bir eğitim tohumunda "
             f"temiz görüntüdeki başarıyı da düşürmüştür. Bu yöntemle ilgili hipotez (AS2) doğrulanmamıştır.")
-    b.madde(f"**Filtrenin ne zaman uygulandığı belirleyicidir.** Medyan filtre ve CLAHE her görüntüye uygulandığında "
+    b.madde(f"**Filtrenin ne zaman uygulandığı belirleyicidir.** 3 × 3 medyan filtre ve CLAHE her görüntüye uygulandığında "
             f"gürültüde yardımcı olmuş, ancak temiz görüntüdeki başarıyı {t(h[1][0])} değerinden {t(h[2][0])} değerine "
-            f"düşürdüğü için toplamda zararlı olmuştur. Aynı medyan filtre yalnızca görüntüde gürültü ölçüldüğünde "
-            f"uygulandığında (kapılı medyan) temiz görüntüdeki başarı korunmuş, bozuk kümelerin ortalaması {t(h[1][1])} "
+            f"düşürdüğü için toplamda zararlı olmuştur. Buna karşılık 5 × 5 medyan filtre, CLAHE olmadan ve yalnızca "
+            f"görüntüde gürültü ölçüldüğünde uygulandığında (kapılı medyan) temiz görüntüdeki başarı korunmuş, bozuk kümelerin ortalaması {t(h[1][1])} "
             f"değerinden {t(h[5][1])} değerine ({pct(gain5)} artış) çıkmıştır. Gürültülü görüntülerde (σ = 0,08) F1 skoru "
-            f"{t(f1nz[1])} değerinden {t(f1nz[5])} değerine yükselmiş, ek işlem süresi 1 ms'nin altında kalmıştır.")
+            f"{t(f1nz[1])} değerinden {t(f1nz[5])} değerine yükselmiş, ek işlem süresi 1 ms'nin altında kalmıştır. İki "
+            f"yöntem filtre boyutu ve CLAHE kullanımı bakımından da farklı olduğu için aradaki farkın tamamı yalnızca "
+            f"filtrenin uygulanma zamanına bağlanamaz.")
     b.p("Bu sonuçlara göre çalışma, sorduğu sorulara açık yanıtlar vermiştir ve kısmen başarılıdır. Başarılı olan "
         "taraf, modelin kenar cihazda gerçek zamana yakın hızda ve belirgin bir doğruluk kaybı olmadan çalışması ile kapılı medyan "
         "yönteminin gürültü sorununu ek donanım ya da ikinci bir model gerektirmeden önemli ölçüde azaltmasıdır. Yetersiz "

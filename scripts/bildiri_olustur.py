@@ -447,7 +447,9 @@ def main():
         f"kalibrasyonuyla nicemlenen bir INT8 dedektörün on tohumdan birinde çöktüğünü bildirmiştir {c('ruangsang')}. "
         f"Bilgisayardaki benzetim bu kaybı göstermediği için INT8 kararları hedef donanımda doğrulanmalıdır.")
     b.p("Sabit filtre, modelin eğitildiği görüntü dağılımını değiştirdiği için temiz görüntüde zarar vermektedir. "
-        "Filtrenin yalnızca gürültü ölçüldüğünde devreye girmesi bu zararı ortadan kaldırmaktadır. Böylece çalışmanın "
+        "Kapılı yöntemde ise CLAHE kullanılmamakta ve 5 × 5 medyan filtre yalnızca gürültü ölçüldüğünde devreye "
+        "girmektedir; temiz görüntüye dokunulmadığı için bu zarar oluşmamaktadır. İki yöntem filtre boyutu ve CLAHE "
+        "bakımından da farklı olduğundan aradaki fark yalnızca uygulanma zamanına bağlanamaz. Yine de çalışmanın "
         "sorusu \"filtre mi, kalibrasyon mu?\" yerine \"filtre ne zaman?\" biçimine dönüşmektedir.")
     b.baslik("5.2. Literatürle Karşılaştırma", 2)
     b.p(f"Zhang ve Shang dengelenmiş bir kalibrasyon kümesiyle küçük bir kazanç bildirmiştir {c('zhang')}; bu çalışmada "
