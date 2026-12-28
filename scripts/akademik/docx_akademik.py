@@ -76,8 +76,15 @@ def _kenar(hucre, **taraflar):
 
 
 def tr_buyuk(s):
-    """Türkçe büyük harf: i -> İ, ı -> I (str.upper() i harfini I yapar)."""
-    return s.replace("i", "İ").replace("ı", "I").upper()
+    """Türkçe büyük harf: i -> İ, ı -> I (str.upper() i harfini I yapar).
+    Rakam ya da iç büyük harf içeren teknik adlar (Hailo-10H, YOLO11n, INT8) Latin kuralıyla
+    büyütülür; böylece "HAİLO" gibi hatalar oluşmaz."""
+    import re
+    def kelime(w):
+        if re.search(r"\d", w) or re.search(r"[A-Z].*[A-Z]", w[1:] if w else w):
+            return w.upper()
+        return w.replace("i", "İ").replace("ı", "I").upper()
+    return " ".join(kelime(w) for w in s.split(" "))
 
 class Belge:
     def __init__(self, kaynaklar=None, boyut=12, aralik=1.5, kenar_cm=2.5):
