@@ -112,11 +112,11 @@ class Bildiri:
                 par.alignment = AL.CENTER
                 pf = par.paragraph_format; pf.space_after = Pt(0); pf.first_line_indent = Cm(0); pf.line_spacing = 1.0
                 if i == 0:
-                    self._yaz(par, satir, boyut=11, kalin=True); pf.space_after = Pt(2)
+                    self._yaz(par, satir, boyut=10, kalin=True); pf.space_after = Pt(2)
                 elif satir.startswith("*"):
-                    self._yaz(par, satir[1:], boyut=9.5, italik=True)
+                    self._yaz(par, satir[1:], boyut=8.5, italik=True)
                 else:
-                    self._yaz(par, satir, boyut=9.5)
+                    self._yaz(par, satir, boyut=8.5)
         self.d.add_paragraph().paragraph_format.space_after = Pt(4)
 
     def baslik(self, metin, duzey=1):
@@ -224,10 +224,6 @@ class Bildiri:
 
 
 # ---------------------------------------------------------------- bildiriye özel şekiller
-# Ders sorumlusunun bölüm/fakülte satırları (doğrulanınca eklenir, ör. ["*… Bölümü", "*… Fakültesi"])
-HOCA_BIRIM = []
-
-
 def sekiller():
     FIGB.mkdir(parents=True, exist_ok=True)
     stil_uygula(8)
@@ -290,7 +286,10 @@ def main():
     b.yazarlar([
         ["Enes BOZKURT", "*Mekatronik Mühendisliği Anabilim Dalı", "*Lisansüstü Eğitim Enstitüsü", "*Karabük Üniversitesi",
          "Karabük, Türkiye", "ORCID: 0009-0008-8304-6157"],
-        ["Dr. Öğr. Üyesi İdris KAHRAMAN"] + HOCA_BIRIM + ["*Karabük Üniversitesi", "Karabük, Türkiye"],
+        ["Dr. Öğr. Üyesi İdris KAHRAMAN", "*Bilgisayar Mühendisliği Bölümü", "*Bilgisayar ve Bilişim Bilimleri Fakültesi",
+         "*Karabük Üniversitesi", "Karabük, Türkiye", "ORCID: 0000-0003-1121-0153"],
+        ["Prof. Dr. Raif BAYIR", "*Mekatronik Mühendisliği Bölümü", "*Mühendislik ve Doğa Bilimleri Fakültesi",
+         "*Karabük Üniversitesi", "Karabük, Türkiye", "ORCID: 0000-0003-3155-8771"],
     ])
     b.iki_sutun()
 
