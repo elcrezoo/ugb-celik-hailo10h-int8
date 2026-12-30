@@ -11,6 +11,7 @@ Genişletilmiş dosyadaki düşük çözünürlüklü görseller özgün şekil 
 """
 import copy
 import re
+import sys
 from pathlib import Path
 
 import docx
@@ -23,10 +24,42 @@ TABAN = ROOT / "rapor" / "UGB_Bildiri.docx"
 EK = ROOT / "bildiri_kaynak" / "Bildiri_Genisletilmis_Bolumler.docx"
 CIKTI = ROOT / "rapor" / "UGB_Bildiri_Genisletilmis.docx"
 
-# genişletilmiş dosyadaki görseller sırayla: Şekil 1-6
-GORSEL = [FIG / "Sekil_02_bozulma_ornekleri.png", FIG / "Sekil_04_on_isleme_ornegi.png", FIGB / "b_map_kumeler.png",
-          FIG / "Sekil_14_hata_analizi_ornekleri.png", FIG / "Sekil_11_Hailo10H_karisiklik_matrisleri.png",
-          FIGB / "b_tohum_kalibrasyon.png"]
+# genişletilmiş dosyadaki görseller sırayla (eski Şekil 1-6); bildiri için sütun genişliğinde yeniden çizilmiş sürümler
+GORSEL = [FIGB / "b_bozulma_ornekleri.png", FIGB / "b_on_isleme.png", FIGB / "b_map_kumeler.png",
+          FIGB / "b_hata_ornekleri.png", FIGB / "b_karisiklik.png", FIGB / "b_tohum_kalibrasyon.png"]
+# yeni şekiller: (sonrasına eklenecek paragrafın başı, görsel, başlık metni)
+YENI_SEKIL = [
+    ("Dedektör filtrelenmemiş görüntülerle", FIGB / "b_akis.png",
+     "Kapılı ön işleme ile Raspberry Pi 5 + Hailo-10H üzerindeki çıkarım hattı. Süreler görüntü başına medyan "
+     "değerlerdir."),
+    ("Sabit ön işleme her görüntüye", FIGB / "b_sigma_esik.png",
+     "Doğrulama kümesinde kestirilen gürültü düzeyinin (σ̂) dağılımı. Kesikli çizgi kapı eşiğidir; bulanıklık ve "
+     "karartma kümeleri birlikte gösterilmiştir."),
+]
+ESKI_YENI = {1: 2, 2: 4, 3: 5, 4: 6, 5: 7, 6: 8}   # yeni şekiller 1 ve 3 numarayı alır
+# numaralar yenilendikten sonra uygulanan metin değişiklikleri (yeni şekillere atıf, yeniden çizilen şekillerin başlıkları)
+METIN = [
+    ("Kapı, bu maliyeti yalnız filtrenin beklenen yararının yüksek olduğu görüntülerde öder.",
+     "Kapı, bu maliyeti yalnız filtrenin beklenen yararının yüksek olduğu görüntülerde öder. Kapılı ön işlemenin "
+     "kenar cihazdaki çıkarım hattıyla birlikte akışı Şekil 1'de verilmiştir."),
+    ("eşik bu iki dağılımın arasından seçilmiştir.",
+     "eşik bu iki dağılımın arasından seçilmiştir (Şekil 3). Bulanık ve karartılmış doğrulama görüntülerinin hiçbiri "
+     "eşiği aşmadığından kapı bu kümelerde filtreyi devreye sokmaz."),
+    ("Tablo 2 ve Şekil 5, Hailo-10H sonuçlarını FP32 referansla birlikte vermektedir.",
+     "Tablo 2, Hailo-10H sonuçlarını FP32 referansla birlikte vermektedir; Şekil 5 ise her durumun temel modele "
+     "göre farkını test kümesi bazında göstermektedir."),
+    ("Örnek test görüntüleri ve uygulanan altı bozulma.",
+     "Örnek test görüntüleri ve uygulanan altı bozulma. G: gürültü (σ), B: bulanıklık (σ, piksel), K: karartma (γ)."),
+    ("Test kümelerine göre mAP@50-95. Gri çizgi bilgisayardaki FP32 referanstır; diğerleri Hailo-10H üzerindeki "
+     "durumlardır.",
+     "Hailo-10H üzerinde durumların temel modele (durum 1) göre mAP@50-95 farkı. Çubuklar üç tohumun ortalaması, "
+     "hata çizgileri tohumlar arası standart sapmadır."),
+    ("ve kapılı medyan sonrasında tahmin.",
+     "ve kapılı medyan sonrasında tahmin (tohum 0, bilgisayardaki INT8 benzetimi). Kutu renkleri sütun "
+     "başlıklarıyla aynıdır."),
+    (" Sınıflar: crazing çatlak ağı, inclusion kalıntı, patches leke, pitted oyuk yüzey, rolled hadde tufalı, "
+     "scratches çizik.", ""),
+]
 ATIF = {"9": "9", "10": "10", "16": "31", "18": "25", "33": "49"}   # tartışmadaki eski -> yeni numaralar
 BASLIK = [("5. Tartışma", "6. Tartışma"), ("5.1. ", "6.1. "), ("5.2. ", "6.2. "), ("5.3. ", "6.3. "),
           ("6. Sonuç", "7. Sonuç")]
@@ -112,8 +145,8 @@ def _yuzen(grup, genislik, sutun=False, alt=False):
     return tbl
 
 
-KAYDIR = (("Tablo 5. ", 1),)
-SEKIL_KAYDIR = (("Şekil 6. ", 2),)   # Şekil 6, 5.6 başlığı ve paragrafından sonra (8. sayfanın başı)   # (başlık başı, kaç öğe sonraya demirleneceği): sayfa düzenine göre ayarlanır
+KAYDIR = (("Tablo 5. ", 3), ("Tablo 4. ", 3), ("Şekil 7. ", 2))
+SEKIL_KAYDIR = (("Şekil 3. ", 4), ("Şekil 4. ", 4), ("Şekil 6. ", 6), ("Şekil 8. ", 2))   # Şekil 6, 5.6 başlığı ve paragrafından sonra (8. sayfanın başı)   # (başlık başı, kaç öğe sonraya demirleneceği): sayfa düzenine göre ayarlanır
 
 USLUP = [
     (r"(\w+) ve arkadaşlarının", r"\1 vd.'nin"),
@@ -155,6 +188,51 @@ def uslup_duzelt(belge):
             ts[k].text = ""
 
 
+def _ek_turu(sayi_, ek_):
+    sys.path.insert(0, str(ROOT / "scripts" / "akademik"))
+    from sayi_ek import EKLER, TURLER, son_sozcuk
+    eks = EKLER[son_sozcuk(str(sayi_))]
+    tur = next(k for k, i in TURLER.items() if eks[i] == ek_)
+    return tur
+
+
+def numara_yenile(govde):
+    """'Şekil N' ve eki: eski numara -> yeni numara, ek okunuşa göre yeniden seçilir (ör. Şekil 2'de -> Şekil 4'te)."""
+    sys.path.insert(0, str(ROOT / "scripts" / "akademik"))
+    from sayi_ek import ek as ek_
+
+    def f(m):
+        n = ESKI_YENI[int(m.group(1))]
+        if m.group(2):
+            return "Şekil " + ek_(str(n), _ek_turu(m.group(1), m.group(2)))
+        return f"Şekil {n}"
+    for tt in govde.iter(qn("w:t")):
+        if tt.text and "Şekil " in tt.text:
+            tt.text = re.sub(r"Şekil (\d+)(?:'([a-zçğıöşü]+))?", f, tt.text)
+
+
+def metin_degistir(govde):
+    for eski, yeni in METIN:
+        bulundu = 0
+        for tt in govde.iter(qn("w:t")):
+            if tt.text and eski in tt.text:
+                tt.text = tt.text.replace(eski, yeni); bulundu += 1
+                tt.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+        assert bulundu == 1, (eski, bulundu)
+
+
+def boyut_duzelt(par, yol, cx=None):
+    """Görselin en-boy oranını dosyaya göre ayarlar (değiştirilen görsellerin eski oranı kalmasın)."""
+    from PIL import Image
+    w, h = Image.open(yol).size
+    for ad in ("wp:extent", "a:ext"):
+        for e in par.iter(qn(ad)):
+            if e.getparent().tag == qn("a:off"):
+                continue
+            c = cx or int(e.get("cx"))
+            e.set("cx", str(c)); e.set("cy", str(int(c * h / w)))
+
+
 def main():
     t = docx.Document(TABAN)
     e = docx.Document(EK)
@@ -177,6 +255,7 @@ def main():
     rid_yeni = {}
     sira = [b.get(qn("r:embed")) for x in ek_govde for b in x.iter(qn("a:blip"))]
     assert len(sira) == len(GORSEL), (len(sira), len(GORSEL))
+    yol_rid = dict(zip(sira, GORSEL))
     for rid, yol in zip(sira, GORSEL):
         rid_yeni[rid], _ = t.part.get_or_add_image(str(yol))
 
@@ -185,7 +264,9 @@ def main():
     def ek_kopya(x):
         y = copy.deepcopy(x)
         for b in y.iter(qn("a:blip")):
+            yol = yol_rid[b.get(qn("r:embed"))]
             b.set(qn("r:embed"), rid_yeni[b.get(qn("r:embed"))])
+            boyut_duzelt(y, yol)
         for sp in y.iter(qn("w:sectPr")):                # ek dosyanın bölüm sonları: sürekli, aynı sayfa düzeni
             for ref in sp.findall(qn("w:headerReference")) + sp.findall(qn("w:footerReference")):
                 sp.remove(ref)
@@ -238,6 +319,28 @@ def main():
     # Tablo 5 kendisinden sonraki paragrafa demirlendiğinde sığmayıp o paragrafı sonraki sayfaya itiyor ve 6. sayfada
     # sütun boşluğu kalıyor; bir paragraf sonraya alınınca paragraf 6. sayfada başlar, tablo 7. sayfanın üstünde kalır
     # Şekil 6 için de aynısı: 5.6 başlığı ve ilk paragrafı 7. sayfanın sağ sütununu doldurur
+    # yeni şekiller: mevcut bir sütun şeklinin paragraf ve başlığı örnek alınarak eklenir
+    ornek = next(x for x in govde.iterchildren() if metin(x).startswith("Şekil 1. "))
+    ornek_res = ornek.getprevious()
+    numara_yenile(govde)
+    yeni_no = {0: 1, 1: 3}
+    for k, (bas_, yol, baslik) in enumerate(YENI_SEKIL):
+        hedef = next(x for x in govde.iterchildren() if x.tag == qn("w:p") and metin(x).startswith(bas_))
+        res = copy.deepcopy(ornek_res)
+        rid, _ = t.part.get_or_add_image(str(yol))
+        for bl in res.iter(qn("a:blip")):
+            bl.set(qn("r:embed"), rid)
+        for dp in res.iter(qn("wp:docPr")):
+            dp.set("id", str(100 + k)); dp.set("name", f"Picture {100 + k}")
+        boyut_duzelt(res, yol)
+        cap = copy.deepcopy(ornek)
+        rs = [r for r in cap.findall(qn("w:r")) if r.find(qn("w:t")) is not None]
+        rs[0].find(qn("w:t")).text = f"Şekil {yeni_no[k]}. "
+        rs[1].find(qn("w:t")).text = baslik
+        for r in rs[2:]:
+            cap.remove(r)
+        hedef.addnext(res); res.addnext(cap)
+    metin_degistir(govde)
     for bas_, adim in KAYDIR:
         tb = next(x for x in govde.findall(qn("w:tbl")) if bas_ in metin(x)[:400])
         hedef = tb

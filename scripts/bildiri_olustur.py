@@ -227,26 +227,35 @@ class Bildiri:
 def sekiller():
     FIGB.mkdir(parents=True, exist_ok=True)
     stil_uygula(8)
-    # (1) test kümelerine göre mAP: FP32 (PC) ve Hailo-10H üzerindeki dört durum
-    fig, ax = plt.subplots(figsize=(3.3, 2.6))
-    x = np.arange(len(SETS))
-    ax.plot(x, [A(pc, FP, s) for s in SETS], label="FP32 (bilgisayar)", **REFERANS)
-    for i, k in enumerate((5, 1, 3, 2)):
-        ax.plot(x, [A(hl, k, s) for s in SETS], label=DURUM[k], ms=3.5, lw=1.1, **SERI_STIL[i])
-    ax.set_xticks(x, [SET_KISA[s] for s in SETS], rotation=35)
-    ax.set_ylabel("mAP@50-95 (test)"); ax.set_ylim(0, 0.45)
-    ax.legend(fontsize=6.2, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, handlelength=2.6, columnspacing=1.0)
+    # (1) temel modele göre fark: her durumun mAP'i eksi durum 1'in mAP'i, tohum başına; çubuk ortalama, çizgi std
+    def tohum(k, s):
+        m, p = COND[k]
+        d = hl[(hl.model == m) & (hl.preprocess == p) & (hl.corruption == s)]
+        return d.set_index("seed")["map50_95"].sort_index()
+    fig, ax = plt.subplots(figsize=(3.3, 2.15))
+    x = np.arange(len(SETS)); w = 0.26
+    for i, k in enumerate((2, 3, 5)):
+        fark = np.array([(tohum(k, s) - tohum(1, s)).values for s in SETS])
+        ax.bar(x + (i - 1) * w, fark.mean(1), w, yerr=fark.std(1, ddof=1), capsize=1.6,
+               error_kw=dict(lw=0.6, capthick=0.6), label=DURUM[k], **DESEN[[0, 2, 1][i]])
+    ax.axhline(0, color="black", lw=0.7)
+    ax.set_xticks(x, [SET_KISA[s] for s in SETS])
+    ax.set_ylabel("Δ mAP@50-95 (durum 1'e göre)")
+    ax.legend(fontsize=6.2, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, handlelength=1.4, columnspacing=0.8)
     f1 = kaydet(fig, FIGB / "b_map_kumeler.png", kategorik_x=[ax])
 
     # (2) tohum başına temiz mAP: temiz ve karışık kalibrasyon, iki platform
-    fig, axs = plt.subplots(1, 2, figsize=(3.3, 1.9), sharey=True)
+    fig, axs = plt.subplots(1, 2, figsize=(3.3, 2.0), sharey=True)
     for ax, df, ad in ((axs[0], pc, "(a) Bilgisayar (ORT INT8)"), (axs[1], hl, "(b) Hailo-10H")):
         p = df[(df.corruption == "clean") & (df.preprocess == "none")].pivot_table(index="seed", columns="model", values="map50_95")
         s = np.arange(len(p)); w = 0.38
         ax.bar(s - w / 2, p["int8_clean"], w, label="Temiz kalibrasyon", **DESEN[1])
         ax.bar(s + w / 2, p["int8_mixed"], w, label="Karışık kalibrasyon", **DESEN[0])
         ax.set_xticks(s, [f"Tohum {i}" for i in p.index], fontsize=6.5)
-        ax.set_ylim(0.30, 0.42); ax.set_title(ad, loc="left", fontsize=7.5)
+        for xx, (a_, b_) in enumerate(zip(p["int8_clean"], p["int8_mixed"])):
+            for dx, v in ((-w / 2, a_), (w / 2, b_)):
+                ax.text(xx + dx, v + 0.002, t(v), ha="center", va="bottom", fontsize=5, rotation=90)
+        ax.set_ylim(0.30, 0.435); ax.set_title(ad, loc="left", fontsize=7.5)
     axs[0].set_ylabel("Temiz mAP@50-95")
     fig.legend(*axs[1].get_legend_handles_labels(), fontsize=6.3, loc="lower center", bbox_to_anchor=(0.5, 0.98), ncol=2)
     f2 = kaydet(fig, FIGB / "b_tohum_kalibrasyon.png", kategorik_x=list(axs))
