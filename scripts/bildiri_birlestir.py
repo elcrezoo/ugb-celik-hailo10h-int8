@@ -43,6 +43,102 @@ def ilk(govde, onek, bas=0):
     raise ValueError(onek)
 
 
+def _sect_sutun(el):
+    sp = el.find(qn("w:pPr") + "/" + qn("w:sectPr")) if el.tag == qn("w:p") else None
+    if sp is None:
+        return None
+    c = sp.find(qn("w:cols"))
+    return int(c.get(qn("w:num"), "1")) if c is not None else 1
+
+
+def genis_yuzdur(ogeler, pgmar, pgsz):
+    """Sayfa genişliğindeki tablo ve şekiller tek sütunlu ara bölümlerdedir; bu bölümler sütunları dengelerken boşluk
+    bırakır. Her geniş öğe grubu (başlık + tablo/şekil + not) iki sütunu kaplayan ve sayfanın üstüne yerleşen yüzen
+    tek hücreli bir tabloya alınır, ara bölüm sonları kaldırılır. Böylece metin iki sütunda kesintisiz akar."""
+    W = qn
+    genislik = int(pgsz.get(W("w:w"))) - int(pgmar.get(W("w:left"))) - int(pgmar.get(W("w:right")))
+    cikis, i = [], 0
+    while i < len(ogeler):
+        x = ogeler[i]
+        if _sect_sutun(x) is not None:
+            # bu paragraf bir bölümü bitirir; sonraki bölüm tek sütunluysa grup başlar
+            j = i + 1
+            while j < len(ogeler) and _sect_sutun(ogeler[j]) is None:
+                j += 1
+            if j < len(ogeler) and _sect_sutun(ogeler[j]) == 1:
+                grup = [g for g in ogeler[i + 1:j] if not (g.tag == W("w:p") and not metin(g).strip()
+                                                           and not list(g.iter(W("w:drawing"))))]
+                cikis.append(_yuzen(grup, genislik))
+                i = j + 1                                   # grubu bitiren bölüm sonu paragrafı da atlanır
+                continue
+            i += 1                                          # iki sütunlu bölümü bitiren boş paragraf atlanır
+            continue
+        cikis.append(x)
+        i += 1
+    return cikis
+
+
+def _yuzen(grup, genislik):
+    from docx.oxml import parse_xml
+    from docx.oxml.ns import nsdecls
+    tbl = parse_xml(
+        f'<w:tbl {nsdecls("w")}><w:tblPr>'
+        '<w:tblpPr w:leftFromText="0" w:rightFromText="0" w:topFromText="0" w:bottomFromText="227" '
+        'w:vertAnchor="margin" w:horzAnchor="margin" w:tblpXSpec="center" w:tblpYSpec="top"/>'
+        '<w:tblOverlap w:val="never"/>'
+        f'<w:tblW w:w="{genislik}" w:type="dxa"/><w:jc w:val="center"/><w:tblLayout w:type="fixed"/>'
+        '<w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar>'
+        f'</w:tblPr><w:tblGrid><w:gridCol w:w="{genislik}"/></w:tblGrid>'
+        f'<w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="{genislik}" w:type="dxa"/></w:tcPr>'
+        '</w:tc></w:tr></w:tbl>')
+    tc = tbl.find(qn("w:tr")).find(qn("w:tc"))
+    for g in grup:
+        tc.append(g)
+    if grup[-1].tag != qn("w:p"):
+        tc.append(parse_xml(f'<w:p {nsdecls("w")}/>'))
+    return tbl
+
+
+USLUP = [
+    (r"(\w+) ve arkadaşlarının", r"\1 vd.'nin"),
+    (r"(\w+) ve arkadaşları", r"\1 vd."),
+    ("daha büyük bir adımla, yani daha kaba temsil edilir", "daha büyük bir adımla ve dolayısıyla daha kaba temsil edilir"),
+    ("Burada a ağın ham çıkışıdır ve YOLO11'de n = 15'tir.", "Eşitlik (1)'de a ağın ham çıkışını göstermektedir; YOLO11'de n = 15'tir."),
+]
+
+
+def uslup_duzelt(belge):
+    """ML bildirisindeki revizelerle uyum: yazar atfı 'vd.' kalıbıyla, eşitlik açıklaması 'Eşitlik (n)'de' kalıbıyla."""
+    for p in belge.element.body.iter(qn("w:p")):
+        ts = list(p.iter(qn("w:t")))
+        tam = "".join(t.text or "" for t in ts)
+        yeni = tam
+        for a, b in USLUP:
+            yeni = re.sub(a, b, yeni)
+        if yeni == tam:
+            continue
+        # değişen aralığı içeren ilk ve son run arasında metni ilk run'a toplar (biçim aynı paragraf metni içinde)
+        bas = next(k for k in range(len(tam)) if k >= len(yeni) or tam[k] != yeni[k])
+        son_t, son_y = len(tam), len(yeni)
+        while son_t > bas and son_y > bas and tam[son_t - 1] == yeni[son_y - 1]:
+            son_t -= 1; son_y -= 1
+        poz, i1, i2 = 0, None, None
+        for k, t in enumerate(ts):
+            n = len(t.text or "")
+            if i1 is None and poz + n > bas:
+                i1, o1 = k, poz
+            if poz + n >= son_t:
+                i2, o2 = k, poz
+                break
+            poz += n
+        parca = "".join(ts[k].text or "" for k in range(i1, i2 + 1))
+        bas_r, son_r = bas - o1, son_t - o1
+        ts[i1].text = parca[:bas_r] + yeni[bas:son_y] + parca[son_r:]
+        ts[i1].set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+        for k in range(i1 + 1, i2 + 1):
+            ts[k].text = ""
+
+
 def main():
     t = docx.Document(TABAN)
     e = docx.Document(EK)
@@ -103,13 +199,33 @@ def main():
         govde.remove(x)
     for x in bas:
         govde.append(x)
-    for x in ek_govde:
-        govde.append(ek_kopya(x))
+    for x in genis_yuzdur([ek_kopya(x) for x in ek_govde], pgmar, pgsz):
+        govde.append(x)
     for x in tartisma:
         govde.append(tartisma_kopya(x))
     for x in ek_kaynak:
         govde.append(ek_kopya(x))
     govde.append(son_sect)
+    # Şekil 4 5.3'ün sonunda sütuna sığmayıp boşluk bırakıyor: 5.4'ün ilk paragrafından sonraya alınır (sonraki sayfanın başı)
+    ps = list(govde.iterchildren())
+    k = next(i for i, x in enumerate(ps) if metin(x).startswith("Şekil 4. "))
+    hedef = next(x for x in ps if metin(x).startswith("Şekil 5, hataların"))
+    for x in (ps[k], ps[k - 1]):
+        hedef.addnext(x)
+    # son sayfada iki sütunu dengelemek için kaynakçadan sonra sürekli bölüm sonu
+    from docx.oxml import parse_xml
+    from docx.oxml.ns import nsdecls
+    sp = copy.deepcopy(son_sect)
+    for ref in sp.findall(qn("w:headerReference")) + sp.findall(qn("w:footerReference")):
+        sp.remove(ref)
+    p_son = parse_xml(f'<w:p {nsdecls("w")}><w:pPr/></w:p>')
+    p_son.find(qn("w:pPr")).append(sp)
+    son_sect.addprevious(p_son)
+    tip = son_sect.find(qn("w:type"))
+    if tip is None:
+        tip = son_sect.makeelement(qn("w:type"), {}); son_sect.insert(0, tip)
+    tip.set(qn("w:val"), "continuous")
+    uslup_duzelt(t)
     t.save(CIKTI)
     print(CIKTI)
 
