@@ -498,17 +498,40 @@ def main():
 
     # ---- 6 Sonuç
     b.baslik("6. Sonuç ve Öneriler", 1)
-    b.p(f"Bu çalışmada INT8 YOLO11n modeli Raspberry Pi 5 + Hailo-10H üzerinde bozuk görüntülerle sınanmıştır. Nicemleme "
-        f"temiz doğruluğu az etkilemiş ({t(h[1][0])}, FP32 {t(fp_clean)}) ve model saniyede {t(fps[2], 1)} görüntü "
-        f"işlemiştir (AS4). Bozulmalar ciddi bir sorundur; en zararlısı gürültüdür (AS1). Bozuk görüntülerle kalibrasyon "
-        f"fayda sağlamamış ve bir tohumda yalnız gerçek donanımda görülen bir kayba yol açmıştır (AS2). Sabit filtre "
-        f"temiz görüntüye zarar verirken kapılı medyan temiz doğruluğu korumuş ve bozuk ortalamayı {pct(gain5)} "
-        f"artırmıştır (AS3). Çalışma kısmen başarılıdır: gürültü sorunu ucuz bir yöntemle azaltılmış, bulanıklık ve "
-        f"karanlıkta ise kazanç elde edilememiştir.")
-    b.p("Uygulamada model temiz görüntülerle nicemlenmeli, filtre yalnız gürültü tespit edilen görüntülere uygulanmalı "
-        "ve sonuçlar hedef donanımda doğrulanmalıdır. Gelecek çalışmalarda bulanıklık ve karanlık için de kapılı ön "
-        "işleme tasarlanması, yöntemin gerçek hat görüntüleriyle sınanması ve son işlemenin NPU'ya taşınması "
-        "önerilmektedir.")
+    _a = lambda k, c: A(hl, k, c)
+    _vs = __import__("json").loads((R.R / "val_sigma_hat.json").read_text())
+    _gec = {k: (np.array(_vs[k]) > 0.06).mean() * 100 for k in _vs}
+    b.p(f"Bu çalışmada 8 bitlik tamsayıya nicemlenmiş YOLO11n dedektörü Raspberry Pi 5 + Hailo-10H üzerinde altı "
+        f"bozulma altında sınanmış, klasik ön işleme ile bozuk görüntülerle kalibrasyon aynı deney düzeninde "
+        f"karşılaştırılmıştır. Nicemleme temiz doğruluğu az etkilemiştir (FP32 {t(fp_clean)}, INT8 {t(h[1][0])}). "
+        f"Bozulmalar ise doğruluğu büyük ölçüde düşürmüştür ve en zararlısı gürültüdür (AS1): önlemsiz modelin "
+        f"mAP@50-95 değeri σ = 0,08 gürültüde {T(t(_a(1, 'noise_l')), 'e')}, σ = 0,18 gürültüde {T(t(_a(1, 'noise_h')), 'e')} "
+        f"inmiştir. Aynı modelde güçlü bulanıklıkta değer {t(_a(1, 'blur_h'))}, güçlü karartmada {t(_a(1, 'dark_h'))} "
+        f"olarak ölçülmüştür.")
+    b.p(f"Bozuk görüntülerle kalibrasyon bozuk kümelerde kazanç sağlamamıştır (AS2); bozuk ortalama "
+        f"{T(t(h[1][1]), 'den')} {T(t(h[3][1]), 'e')} düşmüştür. Tohum 0'da karışık kalibrasyon Hailo-10H'de temiz "
+        f"doğruluğu {T(t(hs_c[0]), 'den')} {T(t(hs_m[0]), 'e')} düşürmüş, bilgisayardaki INT8 benzetimi bu kaybı "
+        f"göstermemiştir. Bu sonuç, nicemlenmiş bir modelin doğruluğunun yalnız benzetimle değil hedef donanımda da "
+        f"ölçülmesi gerektiğini göstermektedir.")
+    b.p(f"Her görüntüye uygulanan medyan filtre ve CLAHE, temiz doğruluğu {T(t(h[2][0]), 'e')} düşürmüştür. Kapılı "
+        f"medyan ise temiz doğruluğu korumuş ({t(h[5][0])}) ve bozuk ortalamayı {T(t(h[1][1]), 'den')} "
+        f"{T(t(h[5][1]), 'e')} çıkarmıştır; bu, {pct(gain5)} artıştır (AS3). σ = 0,08 gürültüde mAP@50-95 "
+        f"{T(t(nz[1]), 'den')} {T(t(nz[5]), 'e')}, F1 {T(t(f1nz[1]), 'den')} {T(t(f1nz[5]), 'e')} yükselmiştir. "
+        f"Kapının başarısı eşiğin bozulma türlerini ayırabilmesine dayanır: doğrulama kümesinde σ = 0,08 gürültülü "
+        f"görüntülerin neredeyse tamamı (%{t(_gec['noise_l'], 1)}) eşiği aşarken bulanık ve karartılmış görüntülerin hiçbiri "
+        f"aşmamıştır. Hailo-10H ile uçtan uca süre {t(tms[2], 1)} ms'dir ({t(fps[2], 1)} FPS) ve kapılı medyan bu "
+        f"süreye 1 ms'den az ekler (AS4). Çalışma kısmen başarılıdır: gürültü kaynaklı kayıp ucuz bir yöntemle "
+        f"azaltılmış, bulanıklık ve karartmada kazanç elde edilememiştir.")
+    b.p("Uygulama için üç öneri çıkmaktadır. Model temiz görüntülerle nicemlenmeli ve kalibrasyon kümesine bozuk "
+        "görüntü katmanın etkisi hedef donanımda birden fazla tohumla sınanmalıdır. Filtre her görüntüye değil, "
+        "yalnız gürültü kestirimi eşiği aştığında uygulanmalı; eşik kullanılan kameranın gürültü düzeyine göre "
+        "yeniden ayarlanmalıdır. Kalite denetiminde kaçırılan hata yanlış alarmdan daha maliyetli olduğundan "
+        "bozulma altında duyarlılık, mAP ile birlikte izlenmelidir.")
+    b.p("Gelecek çalışmalarda bulanıklık ve karartma için de kapılı yöntemler denenmelidir; örneğin Laplace varyansıyla "
+        "ölçülen bulanıklıkta keskinleştirme, düşük ortalama parlaklıkta gama düzeltmesi uygulanabilir. Yöntem gerçek "
+        "üretim hattı görüntüleri ve gerçek kamera gürültüsüyle sınanmalı, gürültü artırmalı eğitimle "
+        "karşılaştırılmalıdır. Hailo derleyicisinin daha yüksek optimizasyon düzeyleri, YOLO26 gibi yeni "
+        "mimariler ve son işlemenin NPU'ya ya da derlenmiş koda taşınması da incelenmesi gereken konulardır.")
 
     b.kaynakca()
     yol = OUT / "UGB_Bildiri.docx"

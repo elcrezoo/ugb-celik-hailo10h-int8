@@ -57,6 +57,7 @@ METIN = [
     ("ve kapılı medyan sonrasında tahmin.",
      "ve kapılı medyan sonrasında tahmin (tohum 0, bilgisayardaki INT8 benzetimi). Kutu renkleri sütun "
      "başlıklarıyla aynıdır."),
+    ("tohum başına toplam 262)", "tohum başına toplam 263)"),   # karışıklık verisinden: 263,3
     (" Sınıflar: crazing çatlak ağı, inclusion kalıntı, patches leke, pitted oyuk yüzey, rolled hadde tufalı, "
      "scratches çizik.", ""),
 ]
