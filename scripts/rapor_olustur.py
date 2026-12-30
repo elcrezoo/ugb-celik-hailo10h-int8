@@ -385,7 +385,7 @@ def main():
         "sayısı belirsizdir. Bu nedenle tespit çalışmalarında doğruluk yerine mAP ile kesinlik, duyarlılık ve F1 "
         "raporlanır. Karşılaştırma kolaylığı için bu raporda TN içermeyen tespit doğruluğu TP/(TP+FP+FN) de "
         "verilmiştir (Tablo 9).")
-    b.p(f"**rPC.** Bozulmaya göreli dayanıklılık, bir bozuk kümedeki mAP@50-95'in aynı modelin temiz mAP@50-95'ine oranıdır "
+    b.p(f"**rPC.** Bozulmaya göreli dayanıklılık, bir bozuk kümedeki mAP@50-95'in aynı modelin ön işlemesiz temiz mAP@50-95'ine oranıdır "
         f"{c('michaelis')}. Değer 1'e ne kadar yakınsa model o bozulmaya o kadar dayanıklıdır. **Süre** ölçümlerinde "
         f"girdi hazırlama, çıkarım ve son işleme süreleri görüntü başına medyan değer olarak alınmıştır.")
     b.baslik("3.8. Uygulama Ayrıntıları", 2)
@@ -499,8 +499,14 @@ def main():
     b.sekil(F / "Sekil_10_radar_kesinlik_duyarlilik_F1.png",
             "Kesinlik, duyarlılık ve F1 için radar karşılaştırması (Hailo-10H): (a) temiz test, (b) bozuk kümelerin ortalaması.", 16)
     b.baslik("4.6. Karışıklık Matrisleri", 2)
-    b.p("Şekil 11'deki karışıklık matrisleri hataların türünü göstermektedir. Temiz görüntüde sınıflar arası karışma "
-        "çok azdır; hataların büyük bölümü arka plan satırında, kaçırılan kutular olarak görülmektedir. Çatlak ağı (crazing) ve hadde "
+    _cz = np.load(R / "hailo_confusion.npz")
+    _cm = lambda pre, cor: sum(_cz[f"{s}|int8_clean|{pre}|{cor}"] for s in range(3)) / 3   # satır: tahmin, sütun: gerçek
+    _t, _g = _cm("none", "clean"), _cm("none", "noise_l")
+    b.p(f"Şekil 11'deki karışıklık matrisleri hataların türünü göstermektedir. Temiz görüntüde sınıflar arası karışma "
+        f"çok azdır. Hataların çoğunluğu gerçek kutuyla eşleşmeyen tahminlerdir: temiz testte tohum başına ortalama "
+        f"{_t[:6, 6].sum():.0f} yanlış tahmine karşılık {_t[6, :6].sum():.0f} kutu kaçırılmaktadır. σ = 0,08 gürültüde bu "
+        f"denge tersine dönmekte, kaçırılan kutu sayısı {T(f"{_g[6, :6].sum():.0f}", "e")} çıkarken yanlış tahmin sayısı "
+        f"{_g[:6, 6].sum():.0f} düzeyinde kalmaktadır. Çatlak ağı (crazing) ve hadde "
         "tufalı (rolled-in scale) sınıfları temiz görüntüde de en çok kaçırılan sınıflardır. Gürültülü görüntüde kaçırılan "
         "kutu oranı leke dışındaki tüm sınıflarda %80 düzeyine ya da üzerine çıkmakta ve arka plandaki gürültülü bölgelerin bir "
         "kısmı çatlak ağı olarak işaretlenmektedir. Kapılı medyan; çizik, leke, kalıntı ve oyuk yüzey sınıflarındaki "
@@ -512,12 +518,14 @@ def main():
             "edilmiştir (%). Son sütun, gerçek kutuyla eşleşmeyen tahminlerin tohum başına ortalama sayısıdır.", 16)
     b.baslik("4.7. Göreli Dayanıklılık (rPC)", 2)
     rpc = pd.read_csv(TB / "Tablo_06_Hailo10H_rPC.csv", dtype=str)
-    b.p(f"Tablo 10 ve Şekil 12, her durumun kendi temiz mAP'ine göre göreli dayanıklılığını vermektedir. Durum 1'de rPC "
+    b.p(f"Tablo 10 ve Şekil 12, her durumun göreli dayanıklılığını vermektedir; payda, aynı modelin ön işlemesiz temiz "
+        f"mAP değeridir. Durum 1'de rPC "
         f"gürültüde {rpc.iloc[0, 1]} ve {rpc.iloc[0, 2]}, bulanıklıkta {rpc.iloc[0, 3]} ve {rpc.iloc[0, 4]}, karartmada "
-        f"{rpc.iloc[0, 5]} ve {T(rpc.iloc[0, 6], "dir")}. Sabit ön işleme kullanan durumlarda rPC'nin bazı kümelerde yüksek "
-        f"görünmesi, bu durumların temiz mAP'inin zaten düşük olmasından kaynaklanmaktadır; bu nedenle rPC mutlak mAP "
-        f"değerleriyle birlikte okunmalıdır.")
-    csv_tablo(b, "Tablo_06_Hailo10H_rPC.csv", "Hailo-10H üzerinde rPC değerleri (bozuk mAP / aynı modelin temiz mAP'i)")
+        f"{rpc.iloc[0, 5]} ve {T(rpc.iloc[0, 6], "dir")}. Payda ön işlemesiz temiz mAP olduğu için sabit ön işlemenin temiz "
+        f"görüntüde yol açtığı kayıp rPC değerlerini yapay olarak yükseltmez; ön işlemeli durumların rPC değerleri doğrudan "
+        f"temel modelle karşılaştırılabilir. Yine de rPC temiz kümedeki kaybı göstermediğinden mutlak mAP değerleriyle "
+        f"birlikte okunmalıdır.")
+    csv_tablo(b, "Tablo_06_Hailo10H_rPC.csv", "Hailo-10H üzerinde rPC değerleri (bozuk mAP / aynı modelin ön işlemesiz temiz mAP'i)")
     b.sekil(F / "Sekil_12_Hailo10H_rPC_isi_haritasi.png", "Hailo-10H üzerinde rPC ısı haritası.", 14)
     b.baslik("4.8. Sınıf Bazında Sonuçlar", 2)
     cl = pd.read_csv(TB / "Tablo_09_sinif_bazinda_AP.csv", dtype=str)
