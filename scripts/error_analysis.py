@@ -27,7 +27,7 @@ def detect(be, g, pre=None):
 def draw(g, boxes, color, gt=None):
     im = cv2.cvtColor(cv2.resize(g, (400, 400), interpolation=cv2.INTER_NEAREST), cv2.COLOR_GRAY2BGR)
     for b in boxes:
-        x1, y1, x2, y2 = (np.array(b[:4]) * 2).astype(int)
+        x1, y1, x2, y2 = (np.array(b[1:5] if gt is not None else b[:4]) * 2).astype(int)   # etiket: cls, x1..y2
         cv2.rectangle(im, (x1, y1), (x2, y2), color, 2)
         name = CLASSES[int(b[5])][:8] if gt is None else CLASSES[int(b[0])][:8]
         cv2.putText(im, name, (x1 + 2, max(y1 - 4, 12)), cv2.FONT_HERSHEY_SIMPLEX, 0.45, color, 1, cv2.LINE_AA)
