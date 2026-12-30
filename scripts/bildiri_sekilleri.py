@@ -103,8 +103,8 @@ def akis():
     ok(50, 25, 50, 20.5)
     kutu(18, 82, 9, 20.5, "Kutu çözme + NMS (Python, Pi 5)", "güven ≥ 0,25, IoU 0,7 → tespitler", OI[4])
     ax.text(50, 2.2, f"Medyan süreler (Pi 5): ön işleme {tr(g.ms_pre, 1)} ms, NPU {tr(g.ms_infer, 1)} ms, "
-            f"son işleme {tr(g.ms_post, 1)} ms", fontsize=6.2, ha="center", va="center")
-    fig.subplots_adjust(left=0.005, right=0.995, top=0.995, bottom=0.005)
+            f"son işleme {tr(g.ms_post, 1)} ms", fontsize=5.9, ha="center", va="center")
+    fig.subplots_adjust(left=0.03, right=0.97, top=0.995, bottom=0.005)
     fig.savefig(CIK / "b_akis.png"); plt.close(fig)
 
 
@@ -168,12 +168,14 @@ def on_isleme():
 
 
 def hata_ornekleri():
-    """Hata analizi (tohum 0, temiz kalibrasyonlu INT8, bilgisayar): kalın kutular, renk anahtarı başlıkta."""
-    from error_analysis import detect
-    from eval_onnx import OnnxBackend
-    from evalcore import read_labels
-    be = OnnxBackend(KOK / "models/s0/int8_clean.onnx")
-    gt_ = json.loads((R / "preprocess_gated.json").read_text())
+    """Hata analizi (tohum 0, temiz kalibrasyonlu INT8, Hailo-10H çıktıları): kalın kutular, renk anahtarı başlıkta."""
+    import pickle
+    from evalcore import read_labels, CONF_OP
+    hd = pickle.load(open(R / "hailo_test_s0.dets.pkl", "rb"))
+
+    def hailo(on, kume, n):
+        d = np.asarray(hd[(0, "int8_clean", on, kume)][n])
+        return d[d[:, 4] >= CONF_OP] if len(d) else d
     renk = [(0, 170, 0), (230, 120, 0), (220, 30, 30), (200, 0, 200)]   # RGB: etiket, temiz, gürültülü, kapılı
 
     def ciz(g, kutular, rgb, etiket=False):
@@ -190,8 +192,8 @@ def hata_ornekleri():
         g = imread(KOK / f"data/corrupted/noise_l/images/{n}.png")
         temiz = imread(KOK / f"data/corrupted/clean/images/{n}.png")
         gt = read_labels(KOK / f"data/corrupted/noise_l/labels/{n}.txt", 200, 200)
-        paneller = [ciz(temiz, gt, renk[0], True), ciz(temiz, detect(be, temiz), renk[1]),
-                    ciz(g, detect(be, g), renk[2]), ciz(g, detect(be, g, gt_), renk[3])]
+        paneller = [ciz(temiz, gt, renk[0], True), ciz(temiz, hailo("none", "clean", n), renk[1]),
+                    ciz(g, hailo("none", "noise_l", n), renk[2]), ciz(g, hailo("gated", "noise_l", n), renk[3])]
         for j, im in enumerate(paneller):
             axs[i, j].imshow(im); axs[i, j].set_xticks([]); axs[i, j].set_yticks([])
             for sp in axs[i, j].spines.values():

@@ -55,7 +55,7 @@ METIN = [
      "Hailo-10H üzerinde durumların temel modele (durum 1) göre mAP@50-95 farkı. Çubuklar üç tohumun ortalaması, "
      "hata çizgileri tohumlar arası standart sapmadır."),
     ("ve kapılı medyan sonrasında tahmin.",
-     "ve kapılı medyan sonrasında tahmin (tohum 0, bilgisayardaki INT8 benzetimi). Kutu renkleri sütun "
+     "ve kapılı medyan sonrasında tahmin (tohum 0, Hailo-10H çıktıları). Kutu renkleri sütun "
      "başlıklarıyla aynıdır."),
     ("tohum başına toplam 262)", "tohum başına toplam 263)"),   # karışıklık verisinden: 263,3
     (" Sınıflar: crazing çatlak ağı, inclusion kalıntı, patches leke, pitted oyuk yüzey, rolled hadde tufalı, "
