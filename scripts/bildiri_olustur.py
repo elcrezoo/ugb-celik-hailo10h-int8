@@ -283,8 +283,6 @@ def main():
     kayip1 = (1 - h[1][1] / h[1][0]) * 100
 
     # ---- başlık bloğu (tek sütun)
-    b.p("Uygulamalı Bilgisayarlı Görme Dersi Dönem Projesi  |  Öğrenci No: 2628133005  |  "
-        "Dr. Öğr. Üyesi İdris KAHRAMAN  |  Aralık 2026", girinti=False, hiza=AL.CENTER, boyut=8.5, sonra=12)
     b.ortala("Kenar Yapay Zekâ Çipinde Çelik Yüzey Hata Tespitinin Bozulmalara Dayanıklılığı: Klasik Ön İşleme ve "
              "Bozuk Görüntülerle Kalibrasyonun Hailo-10H Üzerinde Karşılaştırılması", 17, kalin=True, sonra=6)
     b.ortala("Robustness of Steel Surface Defect Detection on an Edge AI Chip: Comparing Classical Preprocessing and "
