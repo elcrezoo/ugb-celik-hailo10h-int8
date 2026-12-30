@@ -43,6 +43,10 @@ def ilk(govde, onek, bas=0):
     raise ValueError(onek)
 
 
+SUTUN_YUZEN = False   # sütun şekillerini yüzen yapmak geniş tablolarla aynı sayfada okuma sırasını bozuyor
+SUTUN = 4734   # sütun genişliği (twip): (17,4 cm - 0,7 cm aralık) / 2
+
+
 def _sect_sutun(el):
     sp = el.find(qn("w:pPr") + "/" + qn("w:sectPr")) if el.tag == qn("w:p") else None
     if sp is None:
@@ -68,23 +72,32 @@ def genis_yuzdur(ogeler, pgmar, pgsz):
             if j < len(ogeler) and _sect_sutun(ogeler[j]) == 1:
                 grup = [g for g in ogeler[i + 1:j] if not (g.tag == W("w:p") and not metin(g).strip()
                                                            and not list(g.iter(W("w:drawing"))))]
-                cikis.append(_yuzen(grup, genislik))
+                sekil = any(list(g.iter(W("w:drawing"))) for g in grup)
+                cikis.append(_yuzen(grup, genislik, alt=sekil))   # geniş şekil sayfa altına, geniş tablo üstüne
                 i = j + 1                                   # grubu bitiren bölüm sonu paragrafı da atlanır
                 continue
             i += 1                                          # iki sütunlu bölümü bitiren boş paragraf atlanır
+            continue
+        # sütun genişliğindeki şekil (görsel + başlık): satır içinde sütuna sığmayınca boşluk bırakmasın diye
+        # sütunun üstüne yüzen öğe olarak konur
+        if (SUTUN_YUZEN and x.tag == W("w:p") and list(x.iter(W("w:drawing"))) and i + 1 < len(ogeler)
+                and metin(ogeler[i + 1]).startswith("Şekil ")):
+            cikis.append(_yuzen([x, ogeler[i + 1]], SUTUN, sutun=True))
+            i += 2
             continue
         cikis.append(x)
         i += 1
     return cikis
 
 
-def _yuzen(grup, genislik):
+def _yuzen(grup, genislik, sutun=False, alt=False):
     from docx.oxml import parse_xml
     from docx.oxml.ns import nsdecls
     tbl = parse_xml(
         f'<w:tbl {nsdecls("w")}><w:tblPr>'
-        '<w:tblpPr w:leftFromText="0" w:rightFromText="0" w:topFromText="0" w:bottomFromText="227" '
-        'w:vertAnchor="margin" w:horzAnchor="margin" w:tblpXSpec="center" w:tblpYSpec="top"/>'
+        f'<w:tblpPr w:leftFromText="0" w:rightFromText="0" w:topFromText="{227 if alt else 0}" '
+        f'w:bottomFromText="{0 if alt else 227}" w:vertAnchor="margin" w:horzAnchor="{'text' if sutun else 'margin'}" '
+        f'w:tblpXSpec="center" w:tblpYSpec="{'bottom' if alt else 'top'}"/>'
         '<w:tblOverlap w:val="never"/>'
         f'<w:tblW w:w="{genislik}" w:type="dxa"/><w:jc w:val="center"/><w:tblLayout w:type="fixed"/>'
         '<w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar>'
@@ -98,6 +111,9 @@ def _yuzen(grup, genislik):
         tc.append(parse_xml(f'<w:p {nsdecls("w")}/>'))
     return tbl
 
+
+KAYDIR = (("Tablo 5. ", 1),)
+SEKIL_KAYDIR = (("Şekil 6. ", 2),)   # Şekil 6, 5.6 başlığı ve paragrafından sonra (8. sayfanın başı)   # (başlık başı, kaç öğe sonraya demirleneceği): sayfa düzenine göre ayarlanır
 
 USLUP = [
     (r"(\w+) ve arkadaşlarının", r"\1 vd.'nin"),
@@ -206,12 +222,6 @@ def main():
     for x in ek_kaynak:
         govde.append(ek_kopya(x))
     govde.append(son_sect)
-    # Şekil 4 5.3'ün sonunda sütuna sığmayıp boşluk bırakıyor: 5.4'ün ilk paragrafından sonraya alınır (sonraki sayfanın başı)
-    ps = list(govde.iterchildren())
-    k = next(i for i, x in enumerate(ps) if metin(x).startswith("Şekil 4. "))
-    hedef = next(x for x in ps if metin(x).startswith("Şekil 5, hataların"))
-    for x in (ps[k], ps[k - 1]):
-        hedef.addnext(x)
     # son sayfada iki sütunu dengelemek için kaynakçadan sonra sürekli bölüm sonu
     from docx.oxml import parse_xml
     from docx.oxml.ns import nsdecls
@@ -225,6 +235,58 @@ def main():
     if tip is None:
         tip = son_sect.makeelement(qn("w:type"), {}); son_sect.insert(0, tip)
     tip.set(qn("w:val"), "continuous")
+    # Tablo 5 kendisinden sonraki paragrafa demirlendiğinde sığmayıp o paragrafı sonraki sayfaya itiyor ve 6. sayfada
+    # sütun boşluğu kalıyor; bir paragraf sonraya alınınca paragraf 6. sayfada başlar, tablo 7. sayfanın üstünde kalır
+    # Şekil 6 için de aynısı: 5.6 başlığı ve ilk paragrafı 7. sayfanın sağ sütununu doldurur
+    for bas_, adim in KAYDIR:
+        tb = next(x for x in govde.findall(qn("w:tbl")) if bas_ in metin(x)[:400])
+        hedef = tb
+        for _ in range(adim):
+            hedef = hedef.getnext()
+        hedef.addnext(tb)
+    # satır içi tablolar sütun ya da sayfa arasında bölünmesin: son satır dışındaki satırlar sonrakiyle birlikte tutulur
+    for tb in govde.findall(qn("w:tbl")):
+        if tb.find(qn("w:tblPr") + "/" + qn("w:tblpPr")) is not None:
+            continue
+        satirlar = tb.findall(qn("w:tr"))
+        for tr in satirlar:
+            trpr = tr.find(qn("w:trPr"))
+            if trpr is None:
+                trpr = tr.makeelement(qn("w:trPr"), {}); tr.insert(0, trpr)
+            if trpr.find(qn("w:cantSplit")) is None:
+                trpr.append(trpr.makeelement(qn("w:cantSplit"), {}))
+        for tr in satirlar[:-1]:
+            for par in tr.iter(qn("w:p")):
+                ppr = par.find(qn("w:pPr"))
+                if ppr is None:
+                    ppr = par.makeelement(qn("w:pPr"), {}); par.insert(0, ppr)
+                if ppr.find(qn("w:keepNext")) is None:
+                    ppr.insert(0, ppr.makeelement(qn("w:keepNext"), {}))
+    # satır içi şekli (görsel + başlık) sonraki öğelerin arkasına alır: sütun sonuna sığmayan şekil boşluk bırakmasın
+    for bas_, adim in SEKIL_KAYDIR:
+        ps = list(govde.iterchildren())
+        k = next(i for i, x in enumerate(ps) if metin(x).startswith(bas_))
+        hedef = ps[k + adim]
+        for x in (ps[k], ps[k - 1]):
+            hedef.addnext(x)
+    # şekil başlığı bölünmesin, görsel başlığıyla aynı sütunda kalsın
+    def _ppr(par):
+        ppr = par.find(qn("w:pPr"))
+        if ppr is None:
+            ppr = par.makeelement(qn("w:pPr"), {}); par.insert(0, ppr)
+        return ppr
+    for par in govde.iter(qn("w:p")):
+        m = metin(par)
+        if re.match(r"(Şekil|Tablo) \d+\. ", m):
+            ppr = _ppr(par)
+            if ppr.find(qn("w:keepLines")) is None:
+                ppr.insert(0, ppr.makeelement(qn("w:keepLines"), {}))
+            if m.startswith("Tablo") and ppr.find(qn("w:keepNext")) is None:
+                ppr.insert(0, ppr.makeelement(qn("w:keepNext"), {}))
+        if list(par.iter(qn("w:drawing"))):
+            ppr = _ppr(par)
+            if ppr.find(qn("w:keepNext")) is None:
+                ppr.insert(0, ppr.makeelement(qn("w:keepNext"), {}))
     uslup_duzelt(t)
     t.save(CIKTI)
     print(CIKTI)

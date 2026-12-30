@@ -98,6 +98,27 @@ class Bildiri:
         par.paragraph_format.line_spacing = 1.15
         return par
 
+    def yazarlar(self, bloklar):
+        """ML bildirisindeki gibi yan yana yazar blokları: kalın ad, italik birim satırları ('*' ile), düz şehir/ORCID."""
+        from docx.oxml import parse_xml
+        from docx.oxml.ns import nsdecls
+        tb = self.d.add_table(rows=1, cols=len(bloklar)); tb.alignment = WD_TABLE_ALIGNMENT.CENTER
+        tb._tbl.tblPr.append(parse_xml(f'<w:tblBorders {nsdecls("w")}>' + "".join(
+            f'<w:{k} w:val="nil"/>' for k in ("top", "left", "bottom", "right", "insideH", "insideV")) + "</w:tblBorders>"))
+        for hucre, blok in zip(tb.rows[0].cells, bloklar):
+            hucre.width = Cm(17.4 / len(bloklar))
+            for i, satir in enumerate(blok):
+                par = hucre.paragraphs[0] if i == 0 else hucre.add_paragraph()
+                par.alignment = AL.CENTER
+                pf = par.paragraph_format; pf.space_after = Pt(0); pf.first_line_indent = Cm(0); pf.line_spacing = 1.0
+                if i == 0:
+                    self._yaz(par, satir, boyut=11, kalin=True); pf.space_after = Pt(2)
+                elif satir.startswith("*"):
+                    self._yaz(par, satir[1:], boyut=9.5, italik=True)
+                else:
+                    self._yaz(par, satir, boyut=9.5)
+        self.d.add_paragraph().paragraph_format.space_after = Pt(4)
+
     def baslik(self, metin, duzey=1):
         return self.d.add_heading(metin, duzey)
 
@@ -203,6 +224,10 @@ class Bildiri:
 
 
 # ---------------------------------------------------------------- bildiriye özel şekiller
+# Ders sorumlusunun bölüm/fakülte satırları (doğrulanınca eklenir, ör. ["*… Bölümü", "*… Fakültesi"])
+HOCA_BIRIM = []
+
+
 def sekiller():
     FIGB.mkdir(parents=True, exist_ok=True)
     stil_uygula(8)
@@ -264,9 +289,11 @@ def main():
              "Bozuk Görüntülerle Kalibrasyonun Hailo-10H Üzerinde Karşılaştırılması", 17, kalin=True, sonra=6)
     b.ortala("Robustness of Steel Surface Defect Detection on an Edge AI Chip: Comparing Classical Preprocessing and "
              "Corruption-Aware Calibration on the Hailo-10H", 12, italik=True, sonra=10)
-    b.ortala("Enes BOZKURT", 11, kalin=True)
-    b.ortala("Mekatronik Mühendisliği Anabilim Dalı, Lisansüstü Eğitim Enstitüsü", 10)
-    b.ortala("Karabük Üniversitesi, Karabük, Türkiye", 10, sonra=8)
+    b.yazarlar([
+        ["Enes BOZKURT", "*Mekatronik Mühendisliği Anabilim Dalı", "*Lisansüstü Eğitim Enstitüsü", "*Karabük Üniversitesi",
+         "Karabük, Türkiye", "ORCID: 0009-0008-8304-6157"],
+        ["Dr. Öğr. Üyesi İdris KAHRAMAN"] + HOCA_BIRIM + ["*Karabük Üniversitesi", "Karabük, Türkiye"],
+    ])
     b.iki_sutun()
 
     # ---- öz / abstract
